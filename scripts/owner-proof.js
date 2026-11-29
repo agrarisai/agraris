@@ -143,6 +143,9 @@ function createRpc(url, fetchImpl = fetch) {
     },
     getCode: (address) => strict("eth_getCode", [address, "latest"]),
     callOwner: (contract) => call("eth_call", [{ to: contract, data: OWNER_SELECTOR }, "latest"]),
+    // eth_call generik (dipakai scripts/erc8004-check.js). Error JSON-RPC
+    // dikembalikan sebagai { error }, kegagalan jaringan dilempar.
+    ethCall: (to, data) => call("eth_call", [{ to, data }, "latest"]),
   };
 }
 
