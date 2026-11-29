@@ -391,8 +391,92 @@ async function loadErc8004Identity(root, agent) {
     if (res.error || typeof id !== "string" || !ERC8004_ID.test(id)) return;
     row.querySelector(".erc8004-value").textContent = `Agent #${id} on Robinhood Chain`;
     row.hidden = false;
+    await loadErc8004Check(row, agent.id, id);
   } catch {
     // Not available: the row stays hidden.
+  }
+}
+
+// Result of the server-side owner check (scripts/erc8004-check.js,
+// supabase/migration-erc8004-check.sql). Compares the wallet that owns the ID
+// in the ERC-8004 registry with the wallet that signed the owner proof for
+// this listing's contract. Information only, never an endorsement; the word
+// "Verified" is not used. Any problem leaves the plain row as it was.
+const ERC8004_ADDRESS = /^0x[0-9a-f]{40}$/;
+
+function erc8004ShortAddress(address) {
+  return `${address.slice(0, 6)}\u2026${address.slice(-4)}`;
+}
+
+function erc8004AddressLink(address) {
+  const link = document.createElement("a");
+  link.href = `${EXPLORER_ADDRESS_URL}${address}`;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.title = address;
+  const code = document.createElement("code");
+  code.textContent = erc8004ShortAddress(address);
+  link.append(code);
+  return link;
+}
+
+function erc8004CheckRow(label, value, modifier) {
+  const row = document.createElement("div");
+  row.className = modifier ? `erc8004-check-row ${modifier}` : "erc8004-check-row";
+  const key = document.createElement("span");
+  key.className = "erc8004-check-key";
+  key.textContent = label;
+  const val = typeof value === "string" ? document.createElement("span") : value;
+  if (typeof value === "string") val.textContent = value;
+  row.append(key, val);
+  return row;
+}
+
+function renderErc8004Check(row, id, check) {
+  // A result for an older ID of this listing is ignored until the next check.
+  if (!check || check.erc8004_agent_id !== id) return;
+  const checked = typeof check.checked_at === "string" ? formatSignedDate(check.checked_at) : "";
+  const prefix = checked ? `Checked ${checked}. ` : "";
+  const box = document.createElement("div");
+  box.className = "erc8004-check";
+  let note;
+
+  if (check.status === "not_found") {
+    box.append(erc8004CheckRow("Registry", "No owner found for this ID", "erc8004-check-result erc8004-check-neutral"));
+    note = `${prefix}The ID may not be registered. Provided by the builder; not an endorsement.`;
+  } else if (check.status === "same_wallet" || check.status === "different_wallets") {
+    const { id_owner: owner, signer } = check;
+    if (!ERC8004_ADDRESS.test(String(owner)) || !ERC8004_ADDRESS.test(String(signer))) return;
+    const same = owner === signer;
+    if (same !== (check.status === "same_wallet")) return;
+    box.append(
+      erc8004CheckRow("ID owner", erc8004AddressLink(owner)),
+      erc8004CheckRow("Contract signer", erc8004AddressLink(signer)),
+      erc8004CheckRow("Result", same ? "Same wallet" : "Different wallets", same ? "erc8004-check-result erc8004-check-same" : "erc8004-check-result erc8004-check-neutral")
+    );
+    note = same
+      ? `${prefix}ID provided by the builder; not an endorsement.`
+      : `${prefix}Builders can use separate wallets, so this is information only. ID provided by the builder; not an endorsement.`;
+  } else {
+    return;
+  }
+
+  row.querySelector(".erc8004-value").after(box);
+  const noteEl = row.querySelector(".erc8004-note");
+  if (noteEl) noteEl.textContent = note;
+}
+
+async function loadErc8004Check(row, agentId, id) {
+  try {
+    const res = await supabaseClient
+      .from("erc8004_checks")
+      .select("erc8004_agent_id, status, id_owner, signer, checked_at")
+      .eq("agent_id", agentId)
+      .maybeSingle();
+    if (res.error || !res.data) return;
+    renderErc8004Check(row, id, res.data);
+  } catch {
+    // Table not there yet or request failed: keep the plain row.
   }
 }
 
