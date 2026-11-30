@@ -1981,7 +1981,34 @@ body.cmdk-open {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 18px;
+}
+
+/* Small captions so the two chip groups can't be mistaken for each other:
+   filters switch on/off (pill + check mark), categories are square tags. */
+.filter-chips::before,
+.category-chips::before {
+  content: "Show only";
+  flex: 0 0 100%;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted, var(--ink));
+  opacity: 0.7;
+}
+
+.category-chips::before {
+  content: "Categories";
+}
+
+/* No caption over an empty or hidden list of categories. */
+.category-chips:empty::before {
+  display: none;
+}
+
+.category-chips[hidden] {
+  display: none;
 }
 
 .filter-chip {
@@ -1993,11 +2020,15 @@ body.cmdk-open {
   line-height: 1.4;
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--panel);
   color: var(--ink);
   white-space: nowrap;
   cursor: pointer;
+}
+
+.filter-chip:has(input:checked) span::before {
+  content: "\2713\00a0";
 }
 
 .filter-chip input {

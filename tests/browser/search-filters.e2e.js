@@ -160,6 +160,16 @@ async function main() {
   await page.uncheck("#active-filter-input");
   assert.equal((await shown(page)).length, 5);
 
+  // the two chip groups are told apart: captions, and a check mark on the
+  // filters that are on
+  const caption = (sel) => page.evaluate((q) => getComputedStyle(document.querySelector(q), "::before").content, sel);
+  assert.equal(await caption(".filter-chips"), '"Show only"');
+  assert.equal(await caption(".category-chips"), '"Categories"');
+  assert.equal(await page.$eval(".filter-chip", (e) => getComputedStyle(e).borderRadius !== getComputedStyle(document.querySelector(".category-chip")).borderRadius), true, "filters and categories have different shapes");
+  await page.check("#active-filter-input");
+  assert.equal(await page.$eval(".filter-chip:has(#active-filter-input) span", (e) => getComputedStyle(e, "::before").content), '"\u2713\u00a0"');
+  await page.uncheck("#active-filter-input");
+
   // keyboard: focus the real checkbox and press Space
   await page.focus("#active-filter-input");
   await page.keyboard.press("Space");
