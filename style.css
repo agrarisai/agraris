@@ -1981,7 +1981,7 @@ body.cmdk-open {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 18px;
+  margin-bottom: 30px;
 }
 
 /* Small captions so the two chip groups can't be mistaken for each other:
