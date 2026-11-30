@@ -11,9 +11,9 @@
 //
 // The same code unlocks "Edit listing": get_submission_editable fills
 // the form and update_submission saves it. Only description, version,
-// category, demo link and contract address can be changed; the RPC
+// category, demo link, contract address and ERC-8004 agent ID can be changed; the RPC
 // enforces that and validates everything again.
-// See supabase/migration-edit-listing.sql.
+// See supabase/migration-edit-listing.sql and migration-erc8004-edit.sql.
 //
 // The status code is the only credential for a listing: it is kept in
 // the URL fragment (never sent to servers or in Referer headers), never
@@ -41,6 +41,8 @@
   const MAX_DEMO_URL = 500;
   const MAX_CATEGORIES = 10;
   const MAX_CATEGORY_LENGTH = 40;
+  // Same format as the agents_erc8004_agent_id_format constraint.
+  const ERC8004_PATTERN = /^[1-9][0-9]{0,19}$/;
 
   // SQLSTATE the RPC uses for its own validation messages (written by
   // us, safe to show). Any other error gets a generic message.
@@ -49,6 +51,9 @@
   const NOT_FOUND_TEXT = "Not found. It may still be in review or may have been removed.";
 
   let editButton = null;
+  // The ID as loaded into the form. The RPC gets the ID only when it was
+  // changed, so an edit never touches it by accident.
+  let loadedErc8004 = null;
 
   const ownerRoot = document.getElementById("owner-proof-root");
   const ownerState = document.getElementById("owner-proof-state");
@@ -360,6 +365,8 @@
     editForm.category.value = Array.isArray(row.category) ? row.category.join(", ") : "";
     editForm.demo_url.value = row.demo_url || "";
     editForm.contract_address.value = row.contract_address || "";
+    loadedErc8004 = typeof row.erc8004_agent_id === "string" ? row.erc8004_agent_id : null;
+    editForm.erc8004_agent_id.value = loadedErc8004 || "";
   }
 
   function readForm() {
@@ -379,6 +386,7 @@
       category,
       demoUrl: editForm.demo_url.value.trim(),
       contractAddress: editForm.contract_address.value.trim(),
+      erc8004AgentId: editForm.erc8004_agent_id.value.trim(),
     };
   }
 
@@ -411,6 +419,9 @@
     }
     if (v.contractAddress && !ADDRESS_PATTERN.test(v.contractAddress)) {
       return "Contract address must be 0x followed by 40 hex characters (0-9, a-f). Leave it empty to remove it.";
+    }
+    if (v.erc8004AgentId && !ERC8004_PATTERN.test(v.erc8004AgentId)) {
+      return "ERC-8004 agent ID must be digits only, without leading zeros, at most 20 digits. Leave it empty to remove it.";
     }
     return "";
   }
@@ -488,14 +499,18 @@
       setEditMessage("Saving…", "");
 
       try {
-        const { data, error } = await supabaseClient.rpc("update_submission", {
+        const args = {
           p_token: token,
           p_description: values.description,
           p_demo_url: values.demoUrl || null,
           p_contract_address: values.contractAddress || null,
           p_version: values.version,
           p_category: values.category,
-        });
+        };
+        // Sent only when changed ("" removes it), so saving other fields
+        // works the same as before and never clears the ID.
+        if (values.erc8004AgentId !== (loadedErc8004 || "")) args.p_erc8004_agent_id = values.erc8004AgentId;
+        const { data, error } = await supabaseClient.rpc("update_submission", args);
 
         if (error) {
           setEditMessage(rpcErrorText(error), "error");
