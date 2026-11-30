@@ -1,5 +1,6 @@
-// Tes browser untuk "Recently updated" (bagian di home + urutan di
-// search.html).
+// Tes browser untuk "Recently updated": timeline "What's new" di home
+// (menggabungkan listing baru + hasil edit builder) dan urutan di
+// search.html.
 //
 // Tidak ikut `node --test` (butuh Playwright + Chromium). Jalankan dari
 // root repo:
@@ -107,65 +108,90 @@ async function main() {
     return { page, problems };
   }
 
-  async function homeSection(rpc, width) {
+  // Homepage "What's new" timeline (home.js loadWhatsNew): newly published
+  // listings and builder edits in one newest-first list. The edit rows come
+  // from get_recently_updated; a listing that was edited after it was
+  // published shows once, as "Updated".
+  async function timeline(rpc, width) {
     const { page, problems } = await open("index.html", rpc, width);
-    const hidden = await page.$eval("#recent-updates-section", (e) => e.hidden);
-    const rows = await page.$$eval("#recent-updates-list li", (lis) =>
-      lis.map((li) => ({
-        name: li.querySelector(".recent-update-name").textContent,
-        kind: li.querySelector(".kind-badge").textContent,
-        time: li.querySelector(".recent-update-time").textContent,
-        href: li.querySelector("a").getAttribute("href"),
+    await page.waitForSelector("#wn-list .wn-item");
+    const items = await page.$$eval("#wn-list .wn-item", (els) =>
+      els.map((el) => ({
+        name: el.querySelector(".wn-name").textContent,
+        kind: (el.querySelector(".kind-badge") || {}).textContent || "",
+        isNew: Boolean(el.querySelector(".wn-new")),
+        updated: (el.querySelector(".wn-updated") || {}).textContent || "",
+        time: el.querySelector(".wn-time").textContent,
+        href: el.getAttribute("href"),
       }))
     );
-    const text = await page.$eval("#recent-updates-section", (e) => e.textContent);
+    const days = await page.$$eval("#wn-list .wn-day", (els) => els.map((e) => e.textContent));
+    const text = await page.$eval("#whats-new", (e) => e.textContent);
     const calls = await page.evaluate(() => window.__rpcCalls);
-    return { page, problems, hidden, rows, text, calls };
+    return { page, problems, items, days, text, calls };
   }
+  const itemNames = (r) => r.items.map((i) => i.name);
 
-  // 0 edits → hidden
-  let r = await homeSection({ rows: [] });
-  assert.equal(r.hidden, true, "hidden with 0 rows");
-  assert.deepEqual(r.problems, []);
-  assert.deepEqual(r.calls.find((c) => c[0] === "get_recently_updated")[1], { p_limit: 5 });
-  await r.page.close();
-
-  // 1 edit
-  r = await homeSection({ rows: [{ id: id(2), name: "Listing 2", kind: "agent", last_edited_at: hoursAgo(3) }] });
-  assert.equal(r.hidden, false);
-  assert.deepEqual(r.rows, [{ name: "Listing 2", kind: "Agent", time: "Updated 3 hours ago", href: `agent.html?id=${id(2)}` }]);
+  // no edits: the newest listings, all NEW, grouped by age
+  let r = await timeline({ rows: [] });
+  assert.deepEqual(itemNames(r), ["Listing 1", "Listing 2", "Listing 3", "Listing 4", "Listing 5", "Listing 6", "Listing 7"]);
+  assert.ok(r.items.every((i) => i.isNew && i.updated === ""), "all NEW, none updated");
+  assert.deepEqual(r.items.map((i) => i.kind), ["", "", "Tool", "", "", "Tool", ""]);
+  assert.deepEqual(r.days, ["This week", "Earlier"]);
+  assert.equal(r.items[0].href, `agent.html?id=${id(1)}`);
+  assert.deepEqual(r.calls.find((c) => c[0] === "get_recently_updated")[1], { p_limit: 8 });
   assert.deepEqual(r.problems, []);
   await r.page.close();
 
-  // several listings (incl. a tool), more than 5 returned → only 5 shown,
-  // in the order given, no rank numbers, neutral words only
+  // one edit after publishing: shown once, as Updated, on top
+  r = await timeline({ rows: [{ id: id(3), name: "Listing 3", kind: "tool", last_edited_at: hoursAgo(3) }] });
+  assert.deepEqual(itemNames(r), ["Listing 3", "Listing 1", "Listing 2", "Listing 4", "Listing 5", "Listing 6", "Listing 7"]);
+  assert.equal(r.items[0].updated, "↻ Updated 3h ago");
+  assert.equal(r.items[0].isNew, false);
+  assert.equal(r.items[0].time, "3h ago");
+  assert.equal(r.items[0].href, `agent.html?id=${id(3)}`);
+  assert.deepEqual(r.days, ["Today", "This week", "Earlier"]);
+  assert.deepEqual(r.problems, []);
+  await r.page.close();
+
+  // an edit older than the listing itself changes nothing
+  r = await timeline({ rows: [{ id: id(1), name: "Listing 1", kind: "agent", last_edited_at: hoursAgo(200) }] });
+  assert.equal(r.items[0].name, "Listing 1");
+  assert.equal(r.items[0].isNew, true);
+  assert.equal(r.items.filter((i) => i.name === "Listing 1").length, 1);
+  await r.page.close();
+
+  // at most 8 events, in time order, neutral words only, no rank numbers
   const many = [
-    { id: id(3), name: "Listing 3", kind: "tool", last_edited_at: hoursAgo(1) },
-    { id: id(1), name: "Listing 1", kind: "agent", last_edited_at: hoursAgo(5) },
-    { id: id(4), name: "Listing 4", kind: "agent", last_edited_at: hoursAgo(30) },
-    { id: id(5), name: "Listing 5", kind: "agent", last_edited_at: hoursAgo(80) },
-    { id: id(6), name: "Listing 6", kind: "tool", last_edited_at: hoursAgo(200) },
-    { id: id(7), name: "Listing 7", kind: "agent", last_edited_at: hoursAgo(300) },
+    { id: id(99), name: "Edited Only", kind: "agent", last_edited_at: hoursAgo(1) },
+    { id: id(98), name: "Edited Too", kind: "tool", last_edited_at: hoursAgo(2) },
+    { id: id(5), name: "Listing 5", kind: "agent", last_edited_at: hoursAgo(30) },
   ];
-  r = await homeSection({ rows: many });
-  assert.deepEqual(r.rows.map((x) => x.name), ["Listing 3", "Listing 1", "Listing 4", "Listing 5", "Listing 6"]);
-  assert.deepEqual(r.rows.map((x) => x.kind), ["Tool", "Agent", "Agent", "Agent", "Tool"]);
-  assert.equal(r.rows[2].time, "Updated 1 day ago");
+  r = await timeline({ rows: many });
+  assert.equal(r.items.length, 8, "WN_LIMIT items");
+  // Listing 1 was published 24h ago: newer than the 30h-old edit of Listing 5
+  assert.deepEqual(itemNames(r).slice(0, 4), ["Edited Only", "Edited Too", "Listing 1", "Listing 5"]);
+  assert.deepEqual(r.items.slice(0, 4).map((i) => i.kind), ["", "Tool", "", ""]);
+  assert.equal(r.items[3].updated, "↻ Updated 1d ago");
   assert.doesNotMatch(r.text, FORBIDDEN);
   assert.doesNotMatch(r.text, /#\d/, "no rank numbers");
   assert.deepEqual(r.problems, []);
   await r.page.close();
 
   // bad rows are dropped instead of printing "undefined"
-  r = await homeSection({ rows: [{ id: id(1), name: "Listing 1", kind: "agent", last_edited_at: "nope" }, { id: null, name: "x", last_edited_at: hoursAgo(1) }] });
-  assert.equal(r.hidden, true);
+  r = await timeline({ rows: [{ id: id(1), name: "Listing 1", kind: "agent", last_edited_at: "nope" }, { id: null, name: "x", last_edited_at: hoursAgo(1) }] });
+  assert.ok(r.items.every((i) => i.isNew), "bad rows ignored");
+  assert.equal(r.items.length, 7);
+  assert.doesNotMatch(r.text, FORBIDDEN);
   assert.deepEqual(r.problems, []);
   await r.page.close();
 
-  // RPC returns an error (e.g. migration not run) / network failure → hidden, quiet
+  // RPC returns an error (e.g. migration not run) / network failure: the
+  // timeline still shows published listings, quietly
   for (const mode of ["error", "throw"]) {
-    r = await homeSection({ mode });
-    assert.equal(r.hidden, true, `hidden on ${mode}`);
+    r = await timeline({ mode });
+    assert.equal(r.items.length, 7, `published listings still shown on ${mode}`);
+    assert.ok(r.items.every((i) => i.isNew));
     assert.deepEqual(r.problems, [], `no console errors on ${mode}`);
     assert.doesNotMatch(await r.page.textContent("body"), /\bundefined\b/);
     await r.page.close();
@@ -173,18 +199,18 @@ async function main() {
 
   // phone widths: no horizontal scroll, rows inside the viewport
   for (const width of [320, 375]) {
-    r = await homeSection({ rows: [{ id: id(1), name: "A rather long listing name that has to wrap on a phone", kind: "tool", last_edited_at: hoursAgo(2) }, ...many.slice(0, 4)] }, width);
+    r = await timeline({ rows: [{ id: id(1), name: "A rather long listing name that has to wrap on a phone", kind: "tool", last_edited_at: hoursAgo(2) }, ...many] }, width);
     const layout = await r.page.evaluate(() => ({
       sw: document.documentElement.scrollWidth,
       iw: window.innerWidth,
-      rights: [...document.querySelectorAll("#recent-updates-list li, #recent-updates-list li *")].map((e) => e.getBoundingClientRect().right),
+      rights: [...document.querySelectorAll("#wn-list .wn-item, #wn-list .wn-item *")].map((e) => e.getBoundingClientRect().right),
     }));
     assert.ok(layout.sw <= layout.iw, `horizontal scroll at ${width}px`);
     assert.ok(layout.rights.every((x) => x <= width), `element outside viewport at ${width}px`);
     if (process.env.SHOT_DIR) {
-      await r.page.locator("#recent-updates-section").scrollIntoViewIfNeeded();
+      await r.page.locator("#whats-new").scrollIntoViewIfNeeded();
       await r.page.waitForTimeout(400);
-      await r.page.screenshot({ path: path.join(process.env.SHOT_DIR, `recently-updated-${width}.png`) });
+      await r.page.screenshot({ path: path.join(process.env.SHOT_DIR, `whats-new-${width}.png`) });
     }
     await r.page.close();
   }
