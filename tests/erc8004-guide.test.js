@@ -26,3 +26,8 @@ test("guide explains the ERC-8004 check and is not an endorsement", () => {
   assert.match(item, /not an endorsement/i);
   assert.doesNotMatch(item, /verified/i);
 });
+
+test("guide tells builders about the README badge", () => {
+  const html = read("guide.html");
+  assert.match(html, /<strong>Add the badge to your README\.<\/strong>/);
+});

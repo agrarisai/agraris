@@ -238,6 +238,16 @@
           <button type="button" class="btn btn-sm" id="copy-status-link-btn">Copy</button>
         </div>
       </div>
+      <div class="publish-badge" id="publish-badge-root" hidden>
+        <div class="badge-share-inner">
+        <p><strong>Add the badge to your README.</strong> Every repo that shows it links people back to your listing.</p>
+        <img class="share-badge-preview" src="badge.svg" width="150" height="24" alt="Listed on Agraris badge" />
+        <div class="badge-code-row">
+          <code class="badge-code share-badge-markdown"></code>
+          <button type="button" class="btn btn-sm share-badge-copy">Copy markdown</button>
+        </div>
+      </div>
+      </div>
       <div class="publish-success-actions">
         <a class="btn btn-solid" id="check-status-btn" href="status.html" hidden>Check status</a>
         <a class="btn" href="index.html">Back to registry</a>
@@ -294,6 +304,7 @@
   <script src="app.js"></script>
   <script src="command-palette.js"></script>
   <script src="scroll-reveal.js"></script>
+  <script src="badge-share.js"></script>
   <script src="publish.js"></script>
 </body>
 </html>

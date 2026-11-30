@@ -339,6 +339,7 @@
         statusLinkInput.value = new URL(statusPath, window.location.href).href;
         statusLinkBlock.hidden = false;
       }
+      if (window.AgrarisBadgeShare) window.AgrarisBadgeShare.mount(document.getElementById("publish-badge-root"), null);
       successBlock.hidden = false;
     } catch (err) {
       console.error("Gagal publish agent:", err);
