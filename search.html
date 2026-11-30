@@ -134,17 +134,27 @@
           <option value="stars">Most stars</option>
           <option value="updated">Recently updated</option>
         </select>
-        <label class="verified-filter">
+      </div>
+
+      <!-- Toggle filters. Real checkboxes (same ids as before) shown as
+           pressable chips, so keyboard and screen readers work as usual.
+           Each title says exactly what the filter means. -->
+      <div class="filter-chips" role="group" aria-label="Filters">
+        <label class="filter-chip">
           <input type="checkbox" id="verified-filter-input" />
-          Verified only
+          <span>Verified only</span>
         </label>
-        <label class="verified-filter" title="Only means the demo URL responded. Not an endorsement.">
+        <label class="filter-chip" title="Only means the demo URL responded. Not an endorsement.">
           <input type="checkbox" id="live-filter-input" />
-          Demo responding
+          <span>Demo responding</span>
         </label>
-        <label class="verified-filter" title="Only means the owner wallet signed a message. Not an endorsement.">
+        <label class="filter-chip" title="Only means the owner wallet signed a message. Not an endorsement.">
           <input type="checkbox" id="owner-filter-input" />
-          Owner signed
+          <span>Owner signed</span>
+        </label>
+        <label class="filter-chip" title="Only means commits in the last 7 days. Code activity only. Not an endorsement.">
+          <input type="checkbox" id="active-filter-input" />
+          <span>Active this week</span>
         </label>
       </div>
 

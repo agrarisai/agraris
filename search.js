@@ -10,6 +10,7 @@
   const verifiedFilterInput = document.getElementById("verified-filter-input");
   const liveFilterInput = document.getElementById("live-filter-input");
   const ownerFilterInput = document.getElementById("owner-filter-input");
+  const activeFilterInput = document.getElementById("active-filter-input");
   const categoryChipsEl = document.getElementById("category-chips");
   const kindTabsEl = document.getElementById("kind-tabs");
 
@@ -162,7 +163,11 @@
       // Listings with a current contract owner signature (owner_proofs).
       const matchesOwner = !ownerFilterInput.checked || Boolean(a.owner_signed_at);
 
-      return matchesSearch && matchesCategory && matchesVerified && matchesLive && matchesOwner;
+      // Same rule as the "Active this week" label on the cards: at least one
+      // commit in the last 7 days (github_activity, see app.js).
+      const matchesActive = !activeFilterInput.checked || (getActivity(a)?.c7 ?? 0) > 0;
+
+      return matchesSearch && matchesCategory && matchesVerified && matchesLive && matchesOwner && matchesActive;
     });
 
     renderResults(sortAgents(filtered), whyById, search);
@@ -197,7 +202,8 @@
       activeCategories.size === 0 &&
       !verifiedFilterInput.checked &&
       !liveFilterInput.checked &&
-      !ownerFilterInput.checked;
+      !ownerFilterInput.checked &&
+      !activeFilterInput.checked;
     if (!noResults || !plain || !isLoggableTerm(search)) return;
     const term = search.toLowerCase().replace(/\s+/g, " ").trim();
     if (loggedTerms.has(term)) return;
@@ -301,6 +307,8 @@
   liveFilterInput.addEventListener("change", applyFilters);
 
   ownerFilterInput.addEventListener("change", applyFilters);
+
+  activeFilterInput.addEventListener("change", applyFilters);
 
   kindTabsEl.addEventListener("click", (e) => {
     const tab = e.target.closest(".kind-tab");
