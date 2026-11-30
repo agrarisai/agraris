@@ -144,6 +144,10 @@
   }
 
   function renderRow(row) {
+    const badgeRoot = document.getElementById("badge-share-root");
+    if (badgeRoot && window.AgrarisBadgeShare) {
+      window.AgrarisBadgeShare.mount(badgeRoot, row.status === "approved" ? row.id : null);
+    }
     // kind comes from get_submission_status; a missing value means agent.
     const kind = row.kind === "tool" ? "tool" : "agent";
     if (row.status === "approved") {

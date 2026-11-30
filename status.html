@@ -109,6 +109,18 @@
       <p class="status-label">Checking…</p>
     </div>
 
+    <!-- README badge: shown by status.js for pending and approved listings. -->
+    <section class="edit-listing badge-share" id="badge-share-root" aria-label="README badge" hidden>
+      <div class="badge-share-inner">
+        <p><strong>Add the badge to your README.</strong> Shown in your repo, it links people back to your listing.</p>
+        <img class="share-badge-preview" src="badge.svg" width="150" height="24" alt="Listed on Agraris badge" />
+        <div class="badge-code-row">
+          <code class="badge-code share-badge-markdown"></code>
+          <button type="button" class="btn btn-sm share-badge-copy">Copy markdown</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Contract owner signature: shown by status.js for approved listings
          with a contract address. The message to sign comes from the
          database (request_owner_proof); the signature is checked on the
@@ -239,6 +251,7 @@
   <script src="app.js"></script>
   <script src="command-palette.js"></script>
   <script src="scroll-reveal.js"></script>
+  <script src="badge-share.js"></script>
   <script src="status.js"></script>
 </body>
 </html>

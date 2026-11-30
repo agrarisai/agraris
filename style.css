@@ -6223,3 +6223,26 @@ html::after {
 .erc8004-check-result { font-weight: 700; }
 .erc8004-check-same { background: rgba(var(--green-rgb), 0.12); color: var(--text-green-dark); }
 .erc8004-check-neutral { background: var(--line-soft); }
+
+/* ---------- README badge block (publish success, status page) ---------- */
+
+.badge-share-inner p {
+  margin: 0 0 10px;
+}
+
+.badge-share-inner .share-badge-preview {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.publish-badge {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.publish-badge[hidden],
+.badge-share[hidden] {
+  display: none;
+}
