@@ -47,7 +47,10 @@ async function main() {
   assert.match(read("docs.html"), /<a href="guide\.html">Read the guide<\/a>/);
   assert.match(read("wanted.html"), /New here\? <a href="guide\.html">Read the guide<\/a>/);
   assert.match(read("scripts/generate-sitemap.js"), /file: "guide\.html"/);
-  assert.doesNotMatch(read("guide.html"), /\$AGRARIS|0x467b7a85/i, "guide never shows the token contract");
+  // The site-wide header shows the official $AGRARIS contract on every page;
+  // the guide's own content (everything outside that header line) must not.
+  const guideContent = read("guide.html").replace(/<p class="header-ca">[\s\S]*?<\/p>/, "");
+  assert.doesNotMatch(guideContent, /\$AGRARIS|0x467b7a85/i, "guide content never mentions the token contract");
 
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}/`;
