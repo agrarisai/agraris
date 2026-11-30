@@ -4122,6 +4122,13 @@ html.embed-page::before {
   padding-bottom: 8px;
 }
 
+/* The step links at the top of the guide jump to these sections. Offset
+   them like the docs headings above so the sticky header (up to ~125px on
+   phones) does not cover the step title. */
+.guide-section[id] {
+  scroll-margin-top: 160px;
+}
+
 .guide-section h3 {
   margin-top: 8px;
 }
