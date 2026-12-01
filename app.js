@@ -132,6 +132,7 @@ const AGENT_LOGOS = {
   "https://github.com/oakagentkit/oak": "logos/oak-agent-kit.webp",
   "https://github.com/priors-agents/priors": "logos/priors-mcp.webp",
   "https://github.com/strixagents/strix": "logos/strix.webp",
+  "https://github.com/hooddomains/hoodmcp": "logos/hood-domains-mcp.webp",
 };
 
 function agentLogoPath(listing) {
