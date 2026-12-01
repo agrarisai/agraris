@@ -133,6 +133,7 @@ const AGENT_LOGOS = {
   "https://github.com/priors-agents/priors": "logos/priors-mcp.webp",
   "https://github.com/strixagents/strix": "logos/strix.webp",
   "https://github.com/hooddomains/hoodmcp": "logos/hood-domains-mcp.webp",
+  "https://github.com/quotumorg/rh-preflight": "logos/rh-preflight.webp",
 };
 
 function agentLogoPath(listing) {
