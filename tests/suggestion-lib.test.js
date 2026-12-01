@@ -33,7 +33,7 @@ const daysAgo = (n) => new Date(NOW.getTime() - n * 86400000).toISOString();
 const mk = (name, extra = {}) => ({
   full_name: `o/${name}`,
   html_url: `https://github.com/o/${name}`,
-  description: "A reasonably long description of what this project does.",
+  description: "A reasonably long description of what this project does on Robinhood Chain.",
   stargazers_count: 0,
   pushed_at: daysAgo(3),
   license: { spdx_id: "MIT" },
@@ -47,8 +47,16 @@ test("classify flags token promotion, trading, missing license/site and stale re
   assert.ok(classify(mk("b", { description: "A copy trading bot" }), NOW).flags.includes("trading"));
   const bare = classify(mk("c", { license: null, homepage: "", pushed_at: daysAgo(80) }), NOW);
   assert.deepStrictEqual(bare.flags.sort(), ["no-license", "no-site", "stale"]);
+  assert.deepStrictEqual(classify(mk("f", { description: "A multi-chain data API" }), NOW).flags, ["readme-only"]);
+  assert.deepStrictEqual(classify(mk("g", { description: "x", topics: ["robinhood-chain"] }), NOW).flags, []);
   assert.deepStrictEqual(classify(mk("d"), NOW).flags, []);
   assert.ok(!classify(mk("e", { description: "Reads wallet balances" }), NOW).flags.includes("trading"));
+});
+
+test("a repo that names the chain outranks a generic one that only mentions it in the README", () => {
+  const named = classify(mk("n"), NOW).score;
+  const generic = classify(mk("g", { description: "A multi-chain market data API with SDKs for many exchanges" }), NOW).score;
+  assert.ok(named >= generic + 5);
 });
 
 test("a recent, licensed repo scores above a token promo and above a stale one", () => {
@@ -78,15 +86,15 @@ test("rankForReview drops listed and blacklisted repos, marks new vs seen, order
   assert.deepStrictEqual(out.map((x) => x.isNew), [true, false, false]);
 });
 
-test("renderSummary makes a table, escapes untrusted text and says when empty", () => {
-  const nasty = mk("x", { description: "a | b <script>alert(1)</script>\nnew line `code`" });
-  const items = rankForReview([nasty], new Set(), new Set(), NOW);
+test("renderSummary makes a list, escapes untrusted text and says when empty", () => {
+  const nasty = mk("x", { description: "Robinhood Chain | b <script>alert(1)</script>\nnew line `code`" });
+  const items = rankForReview([nasty, mk("y", { description: "Generic multi-chain thing" })], new Set(), new Set(), NOW);
   const md = renderSummary(items, { searched: 7 });
-  assert.match(md, /1 repo\(s\) not listed on Agraris yet, from 7 search result\(s\)/);
-  assert.match(md, /\[o\/x\]\(https:\/\/github\.com\/o\/x\)/);
+  assert.match(md, /2 repo\(s\) not listed on Agraris yet, from 7 search result\(s\)\. 1 name Robinhood Chain .* 1 only mention it in the README/);
+  assert.match(md, /1\. \*\*\[o\/x\]\(https:\/\/github\.com\/o\/x\)\*\*/);
+  assert.match(md, /flags: new, readme-only/);
   assert.ok(!md.includes("<script>"));
   assert.ok(!md.includes("`code`"));
-  assert.strictEqual(md.split("\n").filter((l) => l.startsWith("| 1 |")).length, 1);
   assert.match(renderSummary([], { searched: 0 }), /Nothing new this week\./);
 });
 
