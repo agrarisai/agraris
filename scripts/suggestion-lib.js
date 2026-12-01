@@ -16,15 +16,21 @@ const BLACKLIST_KEYWORDS = [
   "memecoin sniper",
 ];
 
-// One query per term. GitHub's search does not handle the old
-// `"robinhood-chain" AND (...) in:...` form (it returned 0 results).
+// One query per term and per kind of search. GitHub's search does not handle
+// the old `"robinhood-chain" AND (...) in:...` form (it returned 0 results).
+// The topic queries find repos that tagged themselves; the text queries find
+// repos that only mention "Robinhood Chain" in their name, description or
+// README.
 function buildQueries(now = new Date()) {
   const since = new Date(now.getTime() - ACTIVE_WITHIN_DAYS * 86400000)
     .toISOString()
     .slice(0, 10);
-  return SEARCH_TERMS.map(
-    (term) => `topic:${SEARCH_TOPIC} ${term} fork:false archived:false pushed:>=${since}`
+  const filters = `fork:false archived:false pushed:>=${since}`;
+  const byTopic = SEARCH_TERMS.map((term) => `topic:${SEARCH_TOPIC} ${term} ${filters}`);
+  const byText = SEARCH_TERMS.map(
+    (term) => `"robinhood chain" ${term} in:name,description,readme ${filters}`
   );
+  return [...byTopic, ...byText];
 }
 
 function isBlacklisted(repo) {
@@ -72,8 +78,105 @@ function pickCandidates(repos, existingUrls, cap = MAX_NEW_PER_RUN) {
   };
 }
 
+// ---- review shortlist ----------------------------------------------------
+// Signals taken from the search result itself (no extra API calls). They are
+// hints for a human reviewer, not a verdict: a flag never removes a repo from
+// the shortlist, it only moves it down or tells the reviewer what to check.
+
+const TOKEN_HINT = /\$[a-z]{2,10}\b|token launch|launch(?:ing)? (?:a |the )?token|airdrop|presale|memecoin|meme coin|\bpons\b/i;
+const TRADING_HINT = /\b(?:trading|trader|copy[- ]?trad\w*|arbitrage|bot)\b/i;
+const DAY = 86400000;
+
+function daysSince(iso, now) {
+  const t = Date.parse(iso || "");
+  if (Number.isNaN(t)) return Infinity;
+  return Math.max(0, (now.getTime() - t) / DAY);
+}
+
+function classify(repo, now = new Date()) {
+  const text = `${repo.full_name} ${repo.description ?? ""} ${(repo.topics ?? []).join(" ")}`;
+  const age = daysSince(repo.pushed_at, now);
+  const flags = [];
+  if (TOKEN_HINT.test(text)) flags.push("token");
+  if (TRADING_HINT.test(text)) flags.push("trading");
+  if (!repo.license) flags.push("no-license");
+  if (!repo.homepage) flags.push("no-site");
+  if (age > 45) flags.push("stale");
+
+  let score = 0;
+  if (age <= 14) score += 3;
+  else if (age <= 45) score += 2;
+  if (repo.license) score += 2;
+  if (repo.homepage) score += 1;
+  if ((repo.description ?? "").length >= 40) score += 1;
+  score += Math.min(repo.stargazers_count ?? 0, 3);
+  if (flags.includes("token")) score -= 3;
+  if (flags.includes("trading")) score -= 1;
+  return { flags, score, daysSincePush: Number.isFinite(age) ? Math.floor(age) : null };
+}
+
+// repos: all search results; listedUrls: repos already on Agraris;
+// suggestedUrls: repos an earlier run already stored. Returns the repos that
+// are not listed yet, best first, each marked new or already seen.
+function rankForReview(repos, listedUrls, suggestedUrls, now = new Date()) {
+  const listed = new Set([...listedUrls].map(normalizeUrl));
+  const suggested = new Set([...suggestedUrls].map(normalizeUrl));
+  const seen = new Set();
+  const out = [];
+  for (const repo of repos) {
+    const key = normalizeUrl(repo.html_url);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    if (listed.has(key) || isBlacklisted(repo)) continue;
+    const info = classify(repo, now);
+    out.push({ repo, ...info, isNew: !suggested.has(key) });
+  }
+  out.sort(
+    (a, b) =>
+      b.score - a.score ||
+      (a.daysSincePush ?? 9999) - (b.daysSincePush ?? 9999) ||
+      a.repo.full_name.localeCompare(b.repo.full_name)
+  );
+  return out;
+}
+
+function cell(text, max) {
+  const clean = String(text ?? "")
+    .replace(/[\r\n]+/g, " ")
+    .replace(/[|<>`]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+}
+
+function renderSummary(items, { searched = 0, limit = 20 } = {}) {
+  const lines = ["## Agent candidates", ""];
+  lines.push(
+    `${items.length} repo(s) not listed on Agraris yet, from ${searched} search result(s). ` +
+      "Flags are hints for a human review, not a verdict.",
+    ""
+  );
+  if (items.length === 0) return `${lines.join("\n")}\nNothing new this week.\n`;
+  lines.push("| # | Repo | Score | Pushed | Stars | License | Flags | Description |");
+  lines.push("|---|------|-------|--------|-------|---------|-------|-------------|");
+  items.slice(0, limit).forEach((item, i) => {
+    const r = item.repo;
+    const pushed = item.daysSincePush === null ? "?" : `${item.daysSincePush}d ago`;
+    const license = r.license?.spdx_id && r.license.spdx_id !== "NOASSERTION" ? r.license.spdx_id : r.license ? "other" : "none";
+    const flags = [item.isNew ? "new" : "seen", ...item.flags.filter((f) => f !== "no-license")].join(", ");
+    lines.push(
+      `| ${i + 1} | [${cell(r.full_name, 60)}](${r.html_url}) | ${item.score} | ${pushed} | ${r.stargazers_count ?? 0} | ${cell(license, 20)} | ${flags} | ${cell(r.description, 110)} |`
+    );
+  });
+  if (items.length > limit) lines.push("", `…and ${items.length - limit} more.`);
+  return `${lines.join("\n")}\n`;
+}
+
 module.exports = {
   buildQueries,
+  classify,
+  rankForReview,
+  renderSummary,
   isBlacklisted,
   pickCandidates,
   MAX_NEW_PER_RUN,
