@@ -85,6 +85,7 @@ function pickCandidates(repos, existingUrls, cap = MAX_NEW_PER_RUN) {
 
 const TOKEN_HINT = /\$[a-z]{2,10}\b|token launch|launch(?:ing)? (?:a |the )?token|airdrop|presale|memecoin|meme coin|\bpons\b/i;
 const TRADING_HINT = /\b(?:trading|trader|copy[- ]?trad\w*|arbitrage|bot)\b/i;
+const CHAIN_MENTION = /robinhood[\s_-]?chain/i;
 const DAY = 86400000;
 
 function daysSince(iso, now) {
@@ -97,6 +98,11 @@ function classify(repo, now = new Date()) {
   const text = `${repo.full_name} ${repo.description ?? ""} ${(repo.topics ?? []).join(" ")}`;
   const age = daysSince(repo.pushed_at, now);
   const flags = [];
+  // The text search also matches the README, which catches generic
+  // multi-chain tools that mention Robinhood Chain once. A repo that names the
+  // chain in its name, description or topics is far more likely to be about it.
+  const named = CHAIN_MENTION.test(text);
+  if (!named) flags.push("readme-only");
   if (TOKEN_HINT.test(text)) flags.push("token");
   if (TRADING_HINT.test(text)) flags.push("trading");
   if (!repo.license) flags.push("no-license");
@@ -110,6 +116,8 @@ function classify(repo, now = new Date()) {
   if (repo.homepage) score += 1;
   if ((repo.description ?? "").length >= 40) score += 1;
   score += Math.min(repo.stargazers_count ?? 0, 3);
+  if (named) score += 3;
+  else score -= 2;
   if (flags.includes("token")) score -= 3;
   if (flags.includes("trading")) score -= 1;
   return { flags, score, daysSincePush: Number.isFinite(age) ? Math.floor(age) : null };
@@ -151,21 +159,24 @@ function cell(text, max) {
 
 function renderSummary(items, { searched = 0, limit = 20 } = {}) {
   const lines = ["## Agent candidates", ""];
+  const named = items.filter((i) => !i.flags.includes("readme-only")).length;
   lines.push(
     `${items.length} repo(s) not listed on Agraris yet, from ${searched} search result(s). ` +
+      `${named} name Robinhood Chain in their name, description or topics; ` +
+      `${items.length - named} only mention it in the README. ` +
       "Flags are hints for a human review, not a verdict.",
     ""
   );
   if (items.length === 0) return `${lines.join("\n")}\nNothing new this week.\n`;
-  lines.push("| # | Repo | Score | Pushed | Stars | License | Flags | Description |");
-  lines.push("|---|------|-------|--------|-------|---------|-------|-------------|");
   items.slice(0, limit).forEach((item, i) => {
     const r = item.repo;
     const pushed = item.daysSincePush === null ? "?" : `${item.daysSincePush}d ago`;
-    const license = r.license?.spdx_id && r.license.spdx_id !== "NOASSERTION" ? r.license.spdx_id : r.license ? "other" : "none";
+    const license = r.license?.spdx_id && r.license.spdx_id !== "NOASSERTION" ? r.license.spdx_id : r.license ? "other license" : "no license";
     const flags = [item.isNew ? "new" : "seen", ...item.flags.filter((f) => f !== "no-license")].join(", ");
     lines.push(
-      `| ${i + 1} | [${cell(r.full_name, 60)}](${r.html_url}) | ${item.score} | ${pushed} | ${r.stargazers_count ?? 0} | ${cell(license, 20)} | ${flags} | ${cell(r.description, 110)} |`
+      `${i + 1}. **[${cell(r.full_name, 60)}](${r.html_url})** (score ${item.score}) · pushed ${pushed} · ${r.stargazers_count ?? 0} stars · ${cell(license, 20)}`,
+      `   - flags: ${flags}`,
+      `   - ${cell(r.description, 160) || "(no description)"}`
     );
   });
   if (items.length > limit) lines.push("", `…and ${items.length - limit} more.`);
