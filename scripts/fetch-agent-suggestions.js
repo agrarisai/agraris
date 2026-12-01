@@ -12,7 +12,8 @@
 //   SUPABASE_SERVICE_ROLE_KEY — service_role key (JANGAN dipakai di client-side!)
 
 const { createClient } = require("@supabase/supabase-js");
-const { buildQueries, pickCandidates } = require("./suggestion-lib");
+const fs = require("node:fs");
+const { buildQueries, pickCandidates, rankForReview, renderSummary } = require("./suggestion-lib");
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -50,8 +51,10 @@ async function searchGithubRepos(query) {
   return data.items ?? [];
 }
 
+// listed = repos already on Agraris; suggested = repos an earlier run stored.
 async function fetchExistingRepoUrls() {
-  const urls = new Set();
+  const listed = new Set();
+  const suggested = new Set();
 
   const { data: agents, error: agentsError } = await supabase
     .from("agents")
@@ -60,7 +63,7 @@ async function fetchExistingRepoUrls() {
     throw new Error(`Failed to read agents table: ${agentsError.message}`);
   }
   for (const row of agents ?? []) {
-    if (row.repo_url) urls.add(row.repo_url);
+    if (row.repo_url) listed.add(row.repo_url);
   }
 
   const { data: suggestions, error: suggestionsError } = await supabase
@@ -72,10 +75,10 @@ async function fetchExistingRepoUrls() {
     );
   }
   for (const row of suggestions ?? []) {
-    if (row.repo_url) urls.add(row.repo_url);
+    if (row.repo_url) suggested.add(row.repo_url);
   }
 
-  return urls;
+  return { listed, suggested };
 }
 
 async function main() {
@@ -88,9 +91,17 @@ async function main() {
   }
   console.log(`Found ${repos.length} candidate(s) from GitHub search.`);
 
-  const existingRepoUrls = await fetchExistingRepoUrls();
+  const { listed, suggested } = await fetchExistingRepoUrls();
   const { toInsert, skippedBlacklist, skippedDuplicate, leftOver } =
-    pickCandidates(repos, existingRepoUrls);
+    pickCandidates(repos, new Set([...listed, ...suggested]));
+
+  // The shortlist a person reads: everything not listed yet, best first,
+  // including repos an earlier run stored but nobody acted on.
+  const shortlist = rankForReview(repos, listed, suggested);
+  const summary = renderSummary(shortlist, { searched: repos.length });
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+  }
 
   let insertedCount = 0;
   if (toInsert.length > 0) {

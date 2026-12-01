@@ -61,8 +61,9 @@ nothing here ever reaches the public site automatically.
 1. `.github/workflows/find-agents.yml` runs every Monday at 09:00 UTC (and
    can be triggered manually from the Actions tab).
 2. It runs `scripts/fetch-agent-suggestions.js`, which searches the GitHub
-   Search API for public repos mentioning `robinhood-chain` together with
-   `agent` or `mcp`.
+   Search API for public repos that carry the `robinhood-chain` topic, or
+   mention "Robinhood Chain" in their name, description or README, together
+   with `agent` or `mcp`.
 3. Repos matching an obvious blacklist (sniper bots, bundlers,
    volume/pump bots, honeypots, etc.) are skipped, as are repos whose
    `repo_url` already exists in either the public `agents` table or the
@@ -73,10 +74,22 @@ nothing here ever reaches the public site automatically.
    anon/public policies at all, so it cannot be read or written from the
    public site, only from the Actions workflow or the Supabase dashboard.
 
+**The weekly shortlist**
+
+Every run also writes a ranked table to the run's **Summary** page (Actions
+→ *Find agent suggestions* → the run). It lists every repo that is not on
+Agraris yet, best first, including repos stored by earlier runs that nobody
+acted on (marked `seen`). The score favours recent pushes, a license, a
+website and a real description. Flags tell the reviewer what to check:
+`token` (mentions a token launch or similar), `trading`, `no-site`, `stale`
+(no push for 45+ days). A flag never removes a repo, and the score is a hint
+for a human review, not a verdict.
+
 **How to review candidates**
 
-1. Open the Supabase Dashboard → **Table Editor** → `agent_suggestions`.
-2. Go through the rows one by one (`status = 'pending'`):
+1. Read the shortlist on the run's Summary page. For the full list, open the
+   Supabase Dashboard → **Table Editor** → `agent_suggestions`.
+2. Go through the candidates one by one (`status = 'pending'`):
    - **Looks legit and worth listing** → copy its `name`, `description`
      and `repo_url` into the normal Publish form on the site (or insert a
      row into `agents` directly via the SQL Editor), then mark the
