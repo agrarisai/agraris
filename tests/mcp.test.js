@@ -165,3 +165,110 @@ test("mcp/package.json matches the server (name, version, bin, no dependencies)"
   assert.ok(fs.existsSync(path.join(__dirname, "..", "mcp", "LICENSE")));
   assert.ok(src.startsWith("#!/usr/bin/env node"));
 });
+
+// ---------- submit_listing (opt-in) ----------
+
+const GOOD = {
+  name: "New Thing",
+  description: "Read-only checks for agents.",
+  version: "0.1.0",
+  repo_url: "https://github.com/someone/new-thing",
+  category: ["Security", "mcp-server"],
+  demo_url: "https://new-thing.example",
+};
+
+function withSubmit(fn) {
+  return withFixture(async (file) => {
+    process.env.AGRARIS_API_URL = file;
+    process.env.AGRARIS_ENABLE_SUBMIT = "1";
+    mcp.resetCache();
+    const calls = [];
+    const real = mcp.deps.fetch;
+    mcp.deps.fetch = async (url, init) => {
+      calls.push({ url, init });
+      return { ok: true, status: 201 };
+    };
+    try {
+      await fn(calls);
+    } finally {
+      mcp.deps.fetch = real;
+      delete process.env.AGRARIS_ENABLE_SUBMIT;
+      delete process.env.AGRARIS_API_URL;
+      mcp.resetCache();
+    }
+  });
+}
+
+const call = (args) => mcp.handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "submit_listing", arguments: args } });
+const bodyOf = (res) => JSON.parse(res.result.content[0].text);
+
+test("submit_listing is off by default: not listed, not callable", async () => {
+  delete process.env.AGRARIS_ENABLE_SUBMIT;
+  const list = await mcp.handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" });
+  assert.ok(!list.result.tools.some((t) => t.name === "submit_listing"));
+  const res = await call(GOOD);
+  assert.equal(res.result.isError, true);
+  assert.match(res.result.content[0].text, /AGRARIS_ENABLE_SUBMIT=1/);
+});
+
+test("submit_listing appears when enabled and needs the core fields", async () => {
+  await withSubmit(async () => {
+    const list = await mcp.handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" });
+    const t = list.result.tools.find((x) => x.name === "submit_listing");
+    assert.deepEqual(t.inputSchema.required, ["name", "description", "version", "repo_url", "category"]);
+    assert.ok(!("optIn" in t));
+  });
+});
+
+test("submit_listing without confirm sends nothing and shows a preview", async () => {
+  await withSubmit(async (calls) => {
+    const out = bodyOf(await call(GOOD));
+    assert.equal(out.submitted, false);
+    assert.deepEqual(out.preview.category, ["security", "mcp-server"]);
+    assert.match(out.message, /confirm: true/);
+    assert.equal(calls.length, 0);
+  });
+});
+
+test("submit_listing with confirm posts one row to the review queue and returns a private status link", async () => {
+  await withSubmit(async (calls) => {
+    const out = bodyOf(await call({ ...GOOD, kind: "tool", confirm: true }));
+    assert.equal(out.submitted, true);
+    assert.match(out.status_url, /^https:\/\/agraris\.xyz\/status\.html#t=[0-9a-f-]{36}$/);
+    assert.match(out.message, /not public/);
+    assert.equal(calls.length, 1);
+    const { url, init } = calls[0];
+    assert.match(url, /\/rest\/v1\/agents$/);
+    assert.equal(init.method, "POST");
+    assert.equal(init.headers.Prefer, "return=minimal");
+    const sent = JSON.parse(init.body);
+    assert.equal(sent.kind, "tool");
+    assert.equal(sent.status_token, out.status_url.split("#t=")[1]);
+    // Never sends anything that would approve or verify the row.
+    for (const k of ["approved", "verified", "approved_at", "notified_at"]) assert.ok(!(k in sent), k);
+  });
+});
+
+test("submit_listing refuses bad input and duplicates (repo or name) before sending", async () => {
+  await withSubmit(async (calls) => {
+    const bad = bodyOf(await call({ name: "", description: "d", version: "1", repo_url: "http://x.com/a", category: [] }));
+    assert.equal(bad.submitted, false);
+    assert.ok(bad.problems.length >= 3);
+    const dupRepo = bodyOf(await call({ ...GOOD, repo_url: "https://GitHub.com/a/b/", confirm: true }));
+    assert.equal(dupRepo.submitted, false);
+    assert.match(dupRepo.problems[0], /already exists/);
+    const dupName = bodyOf(await call({ ...GOOD, name: "agent402", confirm: true }));
+    assert.equal(dupName.submitted, false);
+    assert.equal(dupName.existing.name, "Agent402");
+    assert.equal(calls.length, 0);
+  });
+});
+
+test("submit_listing reports a refused insert without claiming success", async () => {
+  await withSubmit(async () => {
+    mcp.deps.fetch = async () => ({ ok: false, status: 403 });
+    const res = await call({ ...GOOD, confirm: true });
+    assert.equal(res.result.isError, true);
+    assert.match(res.result.content[0].text, /Nothing was saved/);
+  });
+});

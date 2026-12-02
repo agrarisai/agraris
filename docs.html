@@ -634,12 +634,22 @@ curl -s "https://agraris.xyz/api/agents.json" | jq '.listings[] | select(.owner_
 
       <h3 id="mcp-server">MCP server</h3>
       <p>
-        <code>agraris-mcp</code> is a read-only
+        <code>agraris-mcp</code> is an
         <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener noreferrer">MCP</a>
-        server that lets an AI agent search this registry. It reads the
-        public JSON file above, needs no account or key, and writes nothing.
+        server that lets an AI agent search this registry. By default it is
+        read-only: it reads the public JSON file above, needs no account or
+        key, and writes nothing.
         Tools: <code>search_listings</code>, <code>get_listing</code>,
         <code>list_categories</code> and <code>most_active</code>.
+      </p>
+      <p>
+        An optional tool, <code>submit_listing</code>, is off unless the
+        person running the server sets <code>AGRARIS_ENABLE_SUBMIT=1</code>.
+        It sends a new agent or tool to the same review queue as the publish
+        form, so nothing is public until it is reviewed. Without
+        <code>confirm: true</code> it only checks the fields and shows a
+        preview. See the
+        <a href="https://github.com/agrarisai/agraris/tree/main/mcp" target="_blank" rel="noopener noreferrer">package README</a>.
       </p>
       <p>Add it to an MCP client (Claude Desktop, Claude Code, Cursor and others):</p>
       <pre class="code-block"><code>{
