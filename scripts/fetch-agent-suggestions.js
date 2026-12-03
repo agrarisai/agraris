@@ -55,15 +55,17 @@ async function searchGithubRepos(query) {
 async function fetchExistingRepoUrls() {
   const listed = new Set();
   const suggested = new Set();
+  const names = new Set();
 
   const { data: agents, error: agentsError } = await supabase
     .from("agents")
-    .select("repo_url");
+    .select("repo_url, name");
   if (agentsError) {
     throw new Error(`Failed to read agents table: ${agentsError.message}`);
   }
   for (const row of agents ?? []) {
     if (row.repo_url) listed.add(row.repo_url);
+    if (row.name) names.add(row.name);
   }
 
   const { data: suggestions, error: suggestionsError } = await supabase
@@ -78,7 +80,7 @@ async function fetchExistingRepoUrls() {
     if (row.repo_url) suggested.add(row.repo_url);
   }
 
-  return { listed, suggested };
+  return { listed, suggested, names };
 }
 
 async function main() {
@@ -91,13 +93,13 @@ async function main() {
   }
   console.log(`Found ${repos.length} candidate(s) from GitHub search.`);
 
-  const { listed, suggested } = await fetchExistingRepoUrls();
+  const { listed, suggested, names } = await fetchExistingRepoUrls();
   const { toInsert, skippedBlacklist, skippedDuplicate, leftOver } =
-    pickCandidates(repos, new Set([...listed, ...suggested]));
+    pickCandidates(repos, new Set([...listed, ...suggested]), undefined, names);
 
   // The shortlist a person reads: everything not listed yet, best first,
   // including repos an earlier run stored but nobody acted on.
-  const shortlist = rankForReview(repos, listed, suggested);
+  const shortlist = rankForReview(repos, listed, suggested, new Date(), names);
   const summary = renderSummary(shortlist, { searched: repos.length });
   if (process.env.GITHUB_STEP_SUMMARY) {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);

@@ -103,3 +103,34 @@ test("renderSummary caps the table and says how many more there are", () => {
   const md = renderSummary(rankForReview(repos, new Set(), new Set(), NOW), { searched: 25, limit: 20 });
   assert.match(md, /…and 5 more\./);
 });
+
+test("a repo whose name matches a listing under another URL is skipped for insert and flagged last in the shortlist", () => {
+  const repo = (owner, name) => ({
+    name,
+    full_name: `${owner}/${name}`,
+    html_url: `https://github.com/${owner}/${name}`,
+    description: "Does something on Robinhood Chain.",
+    stargazers_count: 1,
+    pushed_at: daysAgo(3),
+    license: { spdx_id: "MIT" },
+    homepage: "https://example.com",
+  });
+  const repos = [repo("Merrymen-Labs", "merrymen"), repo("x", "Hood-Oracle"), repo("y", "fresh-idea"), repo("z", "mcp")];
+  // The listing is called "merrymen" (old URL) and "Hood Oracle" (spaces); "mcp" is too short to compare.
+  const names = ["merrymen", "Hood Oracle", "MCP"];
+  const picked = pickCandidates(repos, new Set(), 25, names);
+  assert.deepStrictEqual(picked.toInsert.map((x) => x.name).sort(), ["y/fresh-idea", "z/mcp"]);
+  assert.strictEqual(picked.skippedDuplicate, 2);
+
+  const ranked = rankForReview(repos, new Set(), new Set(), NOW, names);
+  assert.deepStrictEqual(ranked.slice(0, 2).map((x) => x.repo.name).sort(), ["fresh-idea", "mcp"]);
+  const flagged = ranked.filter((x) => x.flags.includes("name-listed")).map((x) => x.repo.name).sort();
+  assert.deepStrictEqual(flagged, ["Hood-Oracle", "merrymen"]);
+  assert.ok(ranked.slice(-2).every((x) => x.flags.includes("name-listed")));
+});
+
+test("normalizeUrl-style matching ignores a trailing .git", () => {
+  const repo = { name: "abcd", full_name: "o/abcd", html_url: "https://github.com/o/abcd", description: "x", stargazers_count: 0 };
+  const r = pickCandidates([repo], new Set(["https://github.com/o/abcd.git"]), 25, []);
+  assert.strictEqual(r.toInsert.length, 0);
+});

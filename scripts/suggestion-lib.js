@@ -39,20 +39,34 @@ function isBlacklisted(repo) {
 }
 
 function normalizeUrl(url) {
-  return String(url || "").trim().toLowerCase().replace(/\/+$/, "");
+  return String(url || "").trim().toLowerCase().replace(/\.git$/, "").replace(/\/+$/, "");
+}
+
+// A project can be listed under another repo URL (it moved, or the listing
+// uses a fork or an old owner). So also compare names: lowercase, letters and
+// digits only. Very short names are ignored; they match too many things.
+const MIN_NAME_LENGTH = 4;
+function normalizeName(name) {
+  const n = String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return n.length >= MIN_NAME_LENGTH ? n : "";
+}
+
+function nameSet(names) {
+  return new Set([...(names || [])].map(normalizeName).filter(Boolean));
 }
 
 // repos: search results (may repeat across queries); existingUrls: Set of
 // urls already listed or suggested. Returns the rows to insert (most
 // starred first, at most `cap`) and counts for the log.
-function pickCandidates(repos, existingUrls, cap = MAX_NEW_PER_RUN) {
+function pickCandidates(repos, existingUrls, cap = MAX_NEW_PER_RUN, listedNames = []) {
   const seen = new Set([...existingUrls].map(normalizeUrl));
+  const names = nameSet(listedNames);
   let skippedBlacklist = 0;
   let skippedDuplicate = 0;
   const fresh = [];
   for (const repo of repos) {
     const key = normalizeUrl(repo.html_url);
-    if (seen.has(key)) {
+    if (seen.has(key) || names.has(normalizeName(repo.name))) {
       skippedDuplicate += 1;
       continue;
     }
@@ -126,7 +140,8 @@ function classify(repo, now = new Date()) {
 // repos: all search results; listedUrls: repos already on Agraris;
 // suggestedUrls: repos an earlier run already stored. Returns the repos that
 // are not listed yet, best first, each marked new or already seen.
-function rankForReview(repos, listedUrls, suggestedUrls, now = new Date()) {
+function rankForReview(repos, listedUrls, suggestedUrls, now = new Date(), listedNames = []) {
+  const names = nameSet(listedNames);
   const listed = new Set([...listedUrls].map(normalizeUrl));
   const suggested = new Set([...suggestedUrls].map(normalizeUrl));
   const seen = new Set();
@@ -137,6 +152,12 @@ function rankForReview(repos, listedUrls, suggestedUrls, now = new Date()) {
     seen.add(key);
     if (listed.has(key) || isBlacklisted(repo)) continue;
     const info = classify(repo, now);
+    // Same name as a listing under another URL: likely already listed, so a
+    // person should check before adding it. Kept visible, ranked last.
+    if (names.has(normalizeName(repo.name))) {
+      info.flags = [...info.flags, "name-listed"];
+      info.score -= 10;
+    }
     out.push({ repo, ...info, isNew: !suggested.has(key) });
   }
   out.sort(
