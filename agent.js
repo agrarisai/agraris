@@ -801,6 +801,8 @@ function categoryIcon(name) {
         </div>
       </div>
 
+      <p class="claim-line reveal"><a class="report-link" id="claim-this-link" href="claim.html?id=${encodeURIComponent(agent.id)}">Are you the builder? Claim this ${kind}</a></p>
+
       <div class="report-agent-block reveal">
         <a href="#" class="report-link" id="report-link" aria-expanded="false">Report this ${kind}</a>
         <form class="report-form" id="report-form" hidden>

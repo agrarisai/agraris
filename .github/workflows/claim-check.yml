@@ -1,0 +1,40 @@
+name: Claim check
+
+# Memeriksa klaim listing yang dikirim lewat claim.html
+# (supabase/migration-claim.sql): membaca agraris-claim.txt di branch
+# default repo listing lewat API GitHub dan, kalau kodenya cocok, memberi
+# pemilik tautan status baru. Hanya baca dari GitHub; menulis ke database
+# lewat service role.
+on:
+  schedule:
+    # Tiap 15 menit (menit 3, 18, 33, 48). Jadwal GitHub bisa tertunda.
+    - cron: "3,18,33,48 * * * *"
+  workflow_dispatch: {}
+
+# Satu run dalam satu waktu: setiap klaim diputuskan tepat sekali.
+concurrency:
+  group: claim-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Check pending claims
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/claim-check.js
