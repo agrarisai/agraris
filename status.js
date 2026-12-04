@@ -340,8 +340,11 @@
   function renderGlance(listing) {
     const grid = document.getElementById("glance-grid");
     grid.textContent = "";
+    // Stars are 0 until the daily feed run has read the repo once
+    // (github_updated_at is empty): show a dash then, not a false 0.
     const stars = Number(listing.github_stars);
-    grid.appendChild(tile(Number.isFinite(stars) ? String(stars) : "–", "GitHub stars"));
+    const starsKnown = Boolean(listing.github_updated_at) && Number.isFinite(stars);
+    grid.appendChild(tile(starsKnown ? String(stars) : "–", "GitHub stars"));
     const act = typeof getActivity === "function" ? getActivity(listing.id) : null;
     grid.appendChild(tile(act ? `${act.c7}${act.c7 >= 100 ? "+" : ""}` : "–", "commits, 7 days"));
     const live = typeof liveCheckInfo === "function" ? liveCheckInfo(listing) : null;
