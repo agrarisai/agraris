@@ -96,6 +96,7 @@
     root.textContent = "";
     root.dataset.state = state;
     editButton = null;
+    hideProgress();
 
     const labelEl = document.createElement("p");
     labelEl.className = "status-label";
@@ -162,7 +163,10 @@
         kind,
       });
       if (row.id) showLiveCheck(row.id);
-      if (currentToken) loadOwnerProof(currentToken);
+      // One owner-proof call feeds both the checklist and the owner box.
+      const ownerShared = currentToken ? fetchOwnerRow(currentToken) : null;
+      if (row.id) showProgress(row.id, ownerShared);
+      if (currentToken) loadOwnerProof(currentToken, ownerShared);
     } else {
       render({ label: "Pending review", name: row.name, state: "pending", editable: true, kind });
     }
@@ -224,6 +228,166 @@
     root.insertBefore(block, actions || null);
   }
 
+  // ---------- complete your listing + at a glance ----------
+
+  // Both blocks are for the owner only (they need the private status
+  // link) and only for approved listings. The checklist is not a score
+  // and nothing here ranks a listing. The listing row comes from the same
+  // public SELECT as the cards; README is read from the public GitHub API
+  // and a failed check just shows "could not check". Text is set with
+  // textContent only.
+  const progressRoot = document.getElementById("progress-root");
+  const glanceRoot = document.getElementById("glance-root");
+  let progressId = "";
+  let progressRun = 0;
+
+  function hideProgress() {
+    progressId = "";
+    progressRun += 1;
+    if (progressRoot) progressRoot.hidden = true;
+    if (glanceRoot) glanceRoot.hidden = true;
+  }
+
+  async function checkReadmeBadge(repoUrl) {
+    const lib = window.AgrarisChecklist;
+    const repo = lib && lib.githubRepoFromUrl(repoUrl);
+    if (!repo) return "unknown";
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
+      const res = await fetch(
+        `https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}/readme`,
+        { headers: { Accept: "application/vnd.github.raw" }, signal: controller.signal }
+      );
+      clearTimeout(timer);
+      if (res.status === 404) return "no";
+      if (!res.ok) return "unknown";
+      return lib.readmeHasBadge(await res.text()) ? "yes" : "no";
+    } catch {
+      return "unknown";
+    }
+  }
+
+  async function readOwnerSigned(shared) {
+    if (!shared) return false;
+    const res = await shared;
+    return Boolean(res.ok && res.row && res.row.signer && res.row.signed_at);
+  }
+
+  function goTo(el) {
+    if (el && !el.hidden) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function itemAction(key) {
+    if (key === "description" || key === "demo" || key === "erc8004") {
+      return { text: "Edit", run: () => editButton && editButton.click() };
+    }
+    if (key === "badge") return { text: "Badge", run: () => goTo(document.getElementById("badge-share-root")) };
+    if (key === "owner") return { text: "Sign", run: () => goTo(ownerRoot) };
+    return null;
+  }
+
+  function renderProgress(result) {
+    const list = document.getElementById("progress-list");
+    list.textContent = "";
+    for (const item of result.items) {
+      const li = document.createElement("li");
+      li.className = `progress-item progress-item--${item.state}`;
+      const dot = document.createElement("span");
+      dot.className = "progress-dot";
+      dot.setAttribute("aria-hidden", "true");
+      const body = document.createElement("span");
+      body.className = "progress-body";
+      const label = document.createElement("span");
+      label.className = "progress-label";
+      label.textContent = item.label + (item.optional ? " (optional)" : "");
+      body.appendChild(label);
+      if (item.state !== "done") {
+        const hint = document.createElement("span");
+        hint.className = "progress-hint";
+        hint.textContent = item.hint;
+        body.appendChild(hint);
+      }
+      li.append(dot, body);
+      const act = item.state === "done" ? null : itemAction(item.key);
+      if (act) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-sm progress-action";
+        b.textContent = act.text;
+        b.addEventListener("click", act.run);
+        li.appendChild(b);
+      }
+      list.appendChild(li);
+    }
+    document.getElementById("progress-count").textContent = `${result.done} of ${result.total} done`;
+    document.getElementById("progress-fill").style.width = `${Math.round((result.done / result.total) * 100)}%`;
+    progressRoot.hidden = false;
+  }
+
+  function tile(value, label, cls) {
+    const t = document.createElement("div");
+    t.className = "glance-tile";
+    const b = document.createElement("b");
+    b.className = cls ? `glance-value ${cls}` : "glance-value";
+    b.textContent = value;
+    const s = document.createElement("span");
+    s.textContent = label;
+    t.append(b, s);
+    return t;
+  }
+
+  function renderGlance(listing) {
+    const grid = document.getElementById("glance-grid");
+    grid.textContent = "";
+    const stars = Number(listing.github_stars);
+    grid.appendChild(tile(Number.isFinite(stars) ? String(stars) : "–", "GitHub stars"));
+    const act = typeof getActivity === "function" ? getActivity(listing.id) : null;
+    grid.appendChild(tile(act ? `${act.c7}${act.c7 >= 100 ? "+" : ""}` : "–", "commits, 7 days"));
+    const live = typeof liveCheckInfo === "function" ? liveCheckInfo(listing) : null;
+    grid.appendChild(
+      tile(live ? (live.state === "up" ? "Up" : "Down") : "–", live ? "demo link check" : "no demo check", live ? `glance-${live.state}` : "")
+    );
+    const updated = listing.github_updated_at ? formatRelativeTime(listing.github_updated_at).replace(/^Updated /, "") : "";
+    grid.appendChild(tile(updated || "–", "repo updated"));
+    glanceRoot.hidden = false;
+  }
+
+  async function showProgress(id, shared) {
+    const lib = window.AgrarisChecklist;
+    if (!lib || !progressRoot || !glanceRoot) return;
+    progressId = id;
+    const run = ++progressRun;
+    let listing;
+    try {
+      if (typeof loadActivity === "function") await loadActivity();
+      const { data, error } = await supabaseClient
+        .from("agents")
+        .select(
+          "id, name, description, repo_url, category, demo_url, contract_address, erc8004_agent_id, kind, github_stars, github_updated_at, live_status, live_checked_at"
+        )
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw error;
+      listing = data;
+    } catch {
+      return;
+    }
+    if (!listing || run !== progressRun || root.dataset.state !== "approved") return;
+
+    const ctx = {
+      hasLogo: typeof agentLogoPath === "function" && Boolean(agentLogoPath(listing)),
+      ownerSigned: await readOwnerSigned(shared),
+      readme: "unknown",
+    };
+    // Show the checklist right away; the README check can take a moment.
+    renderProgress(lib.buildChecklist(listing, ctx));
+    renderGlance(listing);
+    ctx.readme = await checkReadmeBadge(listing.repo_url);
+    if (run !== progressRun) return;
+    renderProgress(lib.buildChecklist(listing, ctx));
+  }
+
   // ---------- contract owner signature ----------
 
   // Sentences for the reason codes written by scripts/owner-proof.js.
@@ -266,15 +430,22 @@
     return "No owner signature yet.";
   }
 
-  async function loadOwnerProof(token) {
-    let row;
+  // One get_owner_proof_status call, shared by the owner box and the
+  // checklist (resolves to { ok: false } on any failure).
+  async function fetchOwnerRow(token) {
     try {
       const { data, error } = await supabaseClient.rpc("get_owner_proof_status", { p_token: token });
-      if (error || !Array.isArray(data)) return;
-      row = data[0];
+      if (error || !Array.isArray(data)) return { ok: false };
+      return { ok: true, row: data[0] };
     } catch {
-      return;
+      return { ok: false };
     }
+  }
+
+  async function loadOwnerProof(token, shared) {
+    const res = await (shared || fetchOwnerRow(token));
+    if (!res.ok) return;
+    const row = res.row;
     if (!row || typeof row.contract_address !== "string" || !row.contract_address) {
       ownerRoot.hidden = true;
       return;
@@ -530,6 +701,7 @@
 
         fillForm(row);
         setEditMessage("Saved", "success");
+        if (progressId) showProgress(progressId, currentToken ? fetchOwnerRow(currentToken) : null);
       } catch {
         setEditMessage("Could not save right now. Please try again later.", "error");
       } finally {
