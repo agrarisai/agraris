@@ -109,6 +109,22 @@
       <p class="status-label">Checking…</p>
     </div>
 
+    <!-- "Complete your listing" and "at a glance": filled in by status.js
+         for approved listings only. A checklist, not a score. -->
+    <section class="edit-listing listing-progress" id="progress-root" aria-labelledby="progress-title" hidden>
+      <h3 id="progress-title">Complete your listing</h3>
+      <p class="progress-count" id="progress-count" role="status"></p>
+      <div class="progress-bar" aria-hidden="true"><i id="progress-fill"></i></div>
+      <ul class="progress-list" id="progress-list"></ul>
+      <p class="edit-listing-lead">A checklist, not a score. Listings are not ranked by it.</p>
+    </section>
+
+    <section class="edit-listing listing-glance" id="glance-root" aria-labelledby="glance-title" hidden>
+      <h3 id="glance-title">Your listing at a glance</h3>
+      <div class="glance-grid" id="glance-grid"></div>
+      <p class="edit-listing-lead">Code activity only. It does not show usage, and a listing is not an endorsement.</p>
+    </section>
+
     <!-- README badge: shown by status.js for pending and approved listings. -->
     <section class="edit-listing badge-share" id="badge-share-root" aria-label="README badge" hidden>
       <div class="badge-share-inner">
@@ -252,6 +268,7 @@
   <script src="command-palette.js"></script>
   <script src="scroll-reveal.js"></script>
   <script src="badge-share.js"></script>
+  <script src="checklist-lib.js"></script>
   <script src="status.js"></script>
 </body>
 </html>
