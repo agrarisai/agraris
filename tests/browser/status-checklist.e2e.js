@@ -15,8 +15,8 @@ const LISTING = {
   live_status: "up", live_checked_at: new Date(Date.now() - 36e5).toISOString(),
 };
 
-const mock = (status) => `(function(){
-const L=${JSON.stringify(LISTING)};
+const mock = (status, override = {}) => `(function(){
+const L=${JSON.stringify({ ...LISTING, ...override })};
 function q(){let cols="";const o={select(c){cols=c;return o},eq(){return o},order(){return o},limit(){return o},
  maybeSingle(){return Promise.resolve({data:/demo_url/.test(cols)?L:null,error:null})},
  insert(){return Promise.resolve({error:null})},
@@ -39,7 +39,7 @@ window.supabase={createClient(){return{from:q,rpc(name){
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch();
 
-  async function open(status, readme) {
+  async function open(status, readme, override = {}) {
     const context = await browser.newContext({ viewport: { width: 390, height: 900 } });
     const page = await context.newPage();
     const errors = [];
@@ -47,7 +47,7 @@ window.supabase={createClient(){return{from:q,rpc(name){
     await page.route("**/*", (route) => {
       const u = route.request().url();
       if (u.startsWith(base)) return route.continue();
-      if (u.includes("supabase-js")) return route.fulfill({ status: 200, contentType: "text/javascript", body: mock(status) });
+      if (u.includes("supabase-js")) return route.fulfill({ status: 200, contentType: "text/javascript", body: mock(status, override) });
       if (u.startsWith("https://api.github.com/repos/someone/check-me/readme")) {
         if (readme === "fail") return route.fulfill({ status: 403, headers: { "access-control-allow-origin": "*" }, body: "rate limited" });
         return route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "content-type": "text/plain" }, body: readme });
@@ -81,6 +81,13 @@ window.supabase={createClient(){return{from:q,rpc(name){
   // "Edit" action opens the edit form
   await page.click("#progress-list .progress-item--todo:has-text('ERC-8004') .progress-action");
   await page.waitForSelector("#edit-root:not([hidden])");
+  assert.deepEqual(errors, []);
+  await context.close();
+
+  // never fetched by the feed run yet: dash, not a false 0 stars
+  ({ page, context, errors } = await open("approved", "x", { github_stars: 0, github_updated_at: null }));
+  await page.waitForSelector("#glance-root:not([hidden])");
+  assert.match(await page.$eval("#glance-grid .glance-tile", (e) => e.textContent), /^–GitHub stars/);
   assert.deepEqual(errors, []);
   await context.close();
 
