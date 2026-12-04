@@ -6381,3 +6381,88 @@ html::after {
 .glance-down {
   color: var(--danger);
 }
+
+/* ---------- claim a listing (claim.html) ---------- */
+
+.claim-lead {
+  margin: -8px 0 20px;
+}
+
+.claim-pick,
+.claim-start,
+.claim-flow {
+  margin-top: 0;
+}
+
+.claim-results {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.claim-results li {
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 14px;
+}
+
+.claim-results li:last-child {
+  border-bottom: 0;
+}
+
+.claim-name {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.claim-label {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.claim-status {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.claim-status--claimed {
+  color: var(--text-green);
+  font-weight: 500;
+}
+
+.claim-status--expired,
+.claim-status--failed,
+.claim-status--revoked {
+  color: var(--danger);
+}
+
+.claim-steps-list {
+  margin: 14px 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+#claim-steps,
+#claim-link-block {
+  margin-bottom: 18px;
+}
+
+.claim-line {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+.claim-flow [hidden],
+.claim-start [hidden],
+.claim-pick [hidden] {
+  display: none !important;
+}
