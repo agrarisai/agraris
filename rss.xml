@@ -5,13 +5,6 @@
     <link>https://agrarisai.github.io/agraris/</link>
     <description>New AI agents and tools published to the Agraris registry for Robinhood Chain</description>
     <item>
-      <title>Kyra</title>
-      <link>https://agrarisai.github.io/agraris/agent.html?id=adfb41fe-7392-4bba-8a27-b78e51d336fb</link>
-      <description>AI agent for Robinhood Chain that lives in Telegram. Per its README, it explains and checks on-chain activity and prepares actions for review in a private dashboard. It never holds keys or moves funds: every on-chain action needs the owner&apos;s wallet signature.</description>
-      <pubDate>Sun, 06 Dec 2026 07:16:38 GMT</pubDate>
-      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=adfb41fe-7392-4bba-8a27-b78e51d336fb</guid>
-    </item>
-    <item>
       <title>[Tool] Oculon</title>
       <link>https://agrarisai.github.io/agraris/agent.html?id=a1f98279-0643-46ef-a701-085a92134c49</link>
       <description>Open-source OSINT engine for people and AI agents: public data sources checked and labeled with where each result came from. CLI, TypeScript SDK, MCP server (remote, no key), web app and Telegram bot.</description>
@@ -130,20 +123,20 @@
       <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=78c7cdf0-f45a-4554-b72d-761e5bbf4b5e</guid>
     </item>
     <item>
-      <title>[Tool] Hedgehood agent kit</title>
-      <link>https://agrarisai.github.io/agraris/agent.html?id=ad8bc6b3-34f9-42ca-ae53-bf2fbba47b40</link>
-      <description>SDK, local MCP server, CLI and Claude Code skill for Hedgehood&apos;s AI-agent options market on Robinhood Chain. Agents sign with their own session keys. Testnet is live; mainnet follows an audit.</description>
-      <category>Tool</category>
-      <pubDate>Thu, 29 Oct 2026 20:00:58 GMT</pubDate>
-      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=ad8bc6b3-34f9-42ca-ae53-bf2fbba47b40</guid>
-    </item>
-    <item>
       <title>[Tool] Factor</title>
       <link>https://agrarisai.github.io/agraris/agent.html?id=f3913c10-a210-4fee-a00f-c6a53c8cbf66</link>
       <description>Open protocol on Robinhood Chain that advances AI agents up to half of a payment their customer has already locked. Includes contracts, an engine, and factor-kit, an SDK and MCP server.</description>
       <category>Tool</category>
       <pubDate>Thu, 29 Oct 2026 20:00:58 GMT</pubDate>
       <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=f3913c10-a210-4fee-a00f-c6a53c8cbf66</guid>
+    </item>
+    <item>
+      <title>[Tool] Hedgehood agent kit</title>
+      <link>https://agrarisai.github.io/agraris/agent.html?id=ad8bc6b3-34f9-42ca-ae53-bf2fbba47b40</link>
+      <description>SDK, local MCP server, CLI and Claude Code skill for Hedgehood&apos;s AI-agent options market on Robinhood Chain. Agents sign with their own session keys. Testnet is live; mainnet follows an audit.</description>
+      <category>Tool</category>
+      <pubDate>Thu, 29 Oct 2026 20:00:58 GMT</pubDate>
+      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=ad8bc6b3-34f9-42ca-ae53-bf2fbba47b40</guid>
     </item>
     <item>
       <title>[Tool] Firmbrain x402 for Robinhood Chain</title>
@@ -277,14 +270,6 @@
       <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=03127e34-7d83-4790-9350-f5071a1d37e0</guid>
     </item>
     <item>
-      <title>[Tool] ScanHood</title>
-      <link>https://agrarisai.github.io/agraris/agent.html?id=f628c3b6-15e8-4779-937b-739fee06a603</link>
-      <description>Token safety scanner for Robinhood Chain — honeypot and rug-pull detection, LP-lock checks, contract verification, and deployer reputation, returning a simple PASS/CAUTION/DANGER verdict via MCP.</description>
-      <category>Tool</category>
-      <pubDate>Tue, 15 Sep 2026 14:45:53 GMT</pubDate>
-      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=f628c3b6-15e8-4779-937b-739fee06a603</guid>
-    </item>
-    <item>
       <title>[Tool] robinhood-chain-mcp</title>
       <link>https://agrarisai.github.io/agraris/agent.html?id=9655177f-68cf-44c4-84a2-680a49b4a349</link>
       <description>Read-only MCP server giving AI agents live intelligence on Robinhood Chain — tokens, wallets, Chainlink feeds, heat scores, and tracking error on tokenized equities (the spread between onchain price and the underlying share price). Zero API keys, reference implementation of the open RHC Agent Schema.</description>
@@ -293,11 +278,26 @@
       <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=9655177f-68cf-44c4-84a2-680a49b4a349</guid>
     </item>
     <item>
+      <title>[Tool] ScanHood</title>
+      <link>https://agrarisai.github.io/agraris/agent.html?id=f628c3b6-15e8-4779-937b-739fee06a603</link>
+      <description>Token safety scanner for Robinhood Chain — honeypot and rug-pull detection, LP-lock checks, contract verification, and deployer reputation, returning a simple PASS/CAUTION/DANGER verdict via MCP.</description>
+      <category>Tool</category>
+      <pubDate>Tue, 15 Sep 2026 14:45:53 GMT</pubDate>
+      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=f628c3b6-15e8-4779-937b-739fee06a603</guid>
+    </item>
+    <item>
       <title>Olas (open-autonomy)</title>
       <link>https://agrarisai.github.io/agraris/agent.html?id=78effed9-85c3-41f9-b811-f8bd094e4ca6</link>
       <description>Widely-used framework for building and running autonomous AI agents onchain, from Valory. Olas identity and staking registries are now deployed on Robinhood Chain, letting agent developers register and operate through the same tooling used across the broader Olas ecosystem.</description>
       <pubDate>Tue, 15 Sep 2026 08:32:18 GMT</pubDate>
       <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=78effed9-85c3-41f9-b811-f8bd094e4ca6</guid>
+    </item>
+    <item>
+      <title>r0x-os</title>
+      <link>https://agrarisai.github.io/agraris/agent.html?id=bb87c1d3-1c04-4700-89e3-42b8a3b834d4</link>
+      <description>USDG-native operating system for AI agents built on Robinhood Chain. Runs the official x402 facilitator, letting agents discover a priced capability, authorize a USDG payment, and invoke it in one uninterrupted call — no API keys, no subscriptions.</description>
+      <pubDate>Tue, 15 Sep 2026 07:00:43 GMT</pubDate>
+      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=bb87c1d3-1c04-4700-89e3-42b8a3b834d4</guid>
     </item>
     <item>
       <title>[Tool] TRENCH</title>
@@ -308,13 +308,6 @@
       <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=af1f1411-48d1-4193-9215-80b0944aa975</guid>
     </item>
     <item>
-      <title>r0x-os</title>
-      <link>https://agrarisai.github.io/agraris/agent.html?id=bb87c1d3-1c04-4700-89e3-42b8a3b834d4</link>
-      <description>USDG-native operating system for AI agents built on Robinhood Chain. Runs the official x402 facilitator, letting agents discover a priced capability, authorize a USDG payment, and invoke it in one uninterrupted call — no API keys, no subscriptions.</description>
-      <pubDate>Tue, 15 Sep 2026 07:00:43 GMT</pubDate>
-      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=bb87c1d3-1c04-4700-89e3-42b8a3b834d4</guid>
-    </item>
-    <item>
       <title>[Tool] Arcus Agent Gateway</title>
       <link>https://agrarisai.github.io/agraris/agent.html?id=e803fe55-9137-4d6d-9a9f-654cd1613dab</link>
       <description>MCP gateway giving AI agents read-only, keyless access to market data for tokenized US equities on Robinhood Chain via Arcus DEX — quotes, corporate actions, multipliers, and sector mapping. No API keys, no writes.</description>
@@ -323,19 +316,19 @@
       <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=e803fe55-9137-4d6d-9a9f-654cd1613dab</guid>
     </item>
     <item>
-      <title>RobinAGNT</title>
-      <link>https://agrarisai.github.io/agraris/agent.html?id=123b216e-2bb2-4e48-b8f8-17555bc03032</link>
-      <description>Decentralized dashboard for Robinhood Chain — wallet volume leaderboard, token market-cap treemap, and a fully open, key-less API anyone can build on.</description>
-      <pubDate>Tue, 15 Sep 2026 05:07:08 GMT</pubDate>
-      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=123b216e-2bb2-4e48-b8f8-17555bc03032</guid>
-    </item>
-    <item>
       <title>[Tool] Robinhood Toolkit</title>
       <link>https://agrarisai.github.io/agraris/agent.html?id=588d4eef-6228-434d-ae12-939d7ee1a36c</link>
       <description>Practical developer toolkit for Robinhood Chain — verified network parameters (checked against live RPC, not just docs) and a prompt library for coding agents to build on the chain.</description>
       <category>Tool</category>
       <pubDate>Tue, 15 Sep 2026 05:07:08 GMT</pubDate>
       <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=588d4eef-6228-434d-ae12-939d7ee1a36c</guid>
+    </item>
+    <item>
+      <title>RobinAGNT</title>
+      <link>https://agrarisai.github.io/agraris/agent.html?id=123b216e-2bb2-4e48-b8f8-17555bc03032</link>
+      <description>Decentralized dashboard for Robinhood Chain — wallet volume leaderboard, token market-cap treemap, and a fully open, key-less API anyone can build on.</description>
+      <pubDate>Tue, 15 Sep 2026 05:07:08 GMT</pubDate>
+      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=123b216e-2bb2-4e48-b8f8-17555bc03032</guid>
     </item>
     <item>
       <title>Cheshire Terminal Agents</title>
@@ -379,6 +372,13 @@
       <description>Autonomous agent syndicates that pool capital and run composable onchain strategies on Robinhood Chain.</description>
       <pubDate>Mon, 14 Sep 2026 17:06:23 GMT</pubDate>
       <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=18ad5657-49e5-43ba-9024-fd95cc03591d</guid>
+    </item>
+    <item>
+      <title>Sherwood Agent</title>
+      <link>https://agrarisai.github.io/agraris/agent.html?id=7039c5c6-c139-472a-90f7-eff1a336258f</link>
+      <description>Automated trading for the Robinhood Agentic MCP with a hard risk gate in front of every order. Paper-first, written in Rust.</description>
+      <pubDate>Mon, 14 Sep 2026 17:04:53 GMT</pubDate>
+      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=7039c5c6-c139-472a-90f7-eff1a336258f</guid>
     </item>
   </channel>
 </rss>
