@@ -136,6 +136,7 @@ const AGENT_LOGOS = {
   "https://github.com/quotumorg/rh-preflight": "logos/rh-preflight.webp",
   "https://github.com/siroagent/siro": "logos/siro.webp",
   "https://github.com/oculonlive/oculon": "logos/oculon.webp",
+  "https://github.com/kyra-agent/kyra": "logos/kyra.webp",
 };
 
 function agentLogoPath(listing) {
