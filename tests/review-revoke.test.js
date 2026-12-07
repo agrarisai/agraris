@@ -87,3 +87,24 @@ test("an unknown listing fails without calling the RPC", async () => {
     m.restore();
   }
 });
+
+test("list-unclaimed is valid without id and lists approved listings with no edit link", async () => {
+  const { listUnclaimed } = require("../scripts/review-action.js");
+  assert.ok(ACTIONS.includes("list-unclaimed"));
+  assert.equal(parseInput({ REVIEW_ACTION: "list-unclaimed" }).action, "list-unclaimed");
+  const m = mockFetch((url) => {
+    if (url.includes("/rest/v1/agents?")) return { json: [{ id: ID, name: "Open Agent", repo_url: "https://github.com/a/b", kind: "agent" }] };
+    return { status: 404 };
+  });
+  try {
+    const text = await capture(() => listUnclaimed());
+    const call = m.calls[0];
+    assert.match(call.url, /approved=eq\.true/);
+    assert.match(call.url, /status_token=is\.null/);
+    assert.match(text, /Open Agent/);
+    assert.match(text, /claim\[\.\]html\?id=/);
+    assert.doesNotMatch(text, /https:\/\/agraris/);
+  } finally {
+    m.restore();
+  }
+});
