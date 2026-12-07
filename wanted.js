@@ -29,6 +29,7 @@
   const msgEl = document.getElementById("wanted-msg");
   const submittedEl = document.getElementById("wanted-submitted");
   const toolsEl = document.getElementById("wanted-tools");
+  const spotlightEl = document.getElementById("wanted-spotlight");
   const filtersEl = document.getElementById("wanted-filters");
   const sortEl = document.getElementById("wanted-sort");
   const askEl = document.getElementById("wanted-ask");
@@ -211,6 +212,7 @@
     boardRows = rows;
     toolsEl.hidden = false;
     askEl.hidden = false;
+    if (spotlightEl) spotlightEl.hidden = false;
     sortEl.addEventListener("change", renderBoard);
     renderBoard();
   }
