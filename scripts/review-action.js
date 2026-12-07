@@ -5,7 +5,7 @@
 // jadi pemilik bisa menyetujui / menolak submission dari HP tanpa SQL.
 //
 // Input (diteruskan workflow lewat env, TIDAK lewat perintah shell):
-//   REVIEW_ACTION — list | approve | reject | set-contract | set-demo | set-avatar | set-erc8004
+//   REVIEW_ACTION — list | approve | reject | set-contract | set-demo | set-avatar | set-erc8004 | revoke-claim
 //   REVIEW_NAME   — nama agent persis (opsional)
 //   REVIEW_ID     — uuid agent (opsional; wajib kalau nama dipakai lebih
 //                   dari satu submission pending)
@@ -33,6 +33,13 @@
 //               demo:     https://…, tanpa spasi, maks. 500 karakter
 //             Nilai "clear" mengosongkan kolomnya.
 //
+//   revoke-claim — cabut akses edit sebuah listing (approved atau pending):
+//             memanggil public.revoke_listing_claims(id). status_token
+//             dikosongkan (tautan status lama berhenti berlaku) dan semua
+//             klaim pending/claimed ditutup. Pemilik sah bisa mengklaim lagi
+//             lewat claim.html. Cocok lewat id atau name persis (nama dobel
+//             → wajib id). Tidak mengubah isi listing.
+//
 // Env vars lain (dari GitHub Actions secrets):
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 //
@@ -53,7 +60,7 @@ const {
   appendSummary,
 } = require("./review-lib");
 
-const ACTIONS = ["list", "approve", "reject", "set-contract", "set-demo", "set-avatar", "set-erc8004"];
+const ACTIONS = ["list", "approve", "reject", "set-contract", "set-demo", "set-avatar", "set-erc8004", "revoke-claim"];
 const SET_ACTIONS = {
   "set-contract": { column: "contract_address", label: "contract address" },
   "set-demo": { column: "demo_url", label: "demo link" },
@@ -359,6 +366,27 @@ async function setField(action, target) {
   log(`${action}: updated ${changed[0].id}`);
 }
 
+// Cabut klaim: kosongkan status_token listing dan tutup klaim yang masih
+// jalan. Fungsi SQL-nya hanya bisa dipanggil service role.
+async function revokeClaim(target) {
+  const row = await resolveAny("revoke-claim", target, "id");
+  const { data } = await rest("POST", "rpc/revoke_listing_claims", "", {
+    body: { p_agent_id: row.id },
+  });
+  const closed = Number.isInteger(data) ? data : 0;
+  summary(
+    [
+      "## Review queue: revoke-claim",
+      "",
+      `- ${safeMd(row.name, MAX_NAME_LENGTH)} (\`${row.id}\`, ${row.approved ? "approved" : "pending"})`,
+      "- Tautan status lama tidak berlaku lagi (status_token dikosongkan).",
+      `- Klaim yang ditutup: ${closed}`,
+      "- Isi listing tidak diubah. Pemilik sah bisa mengklaim lagi lewat claim.html.",
+    ].join("\n")
+  );
+  log(`revoke-claim: ${row.id}, closed ${closed} claim(s)`);
+}
+
 // ---------- main ----------
 
 async function main() {
@@ -368,14 +396,19 @@ async function main() {
   if (input.action === "list") return listPending();
   if (input.action === "approve") return approve(input);
   if (input.action === "reject") return reject(input);
+  if (input.action === "revoke-claim") return revokeClaim(input);
   return setField(input.action, input);
 }
 
-main().catch((err) => {
-  const message = err && err.message ? err.message : String(err);
-  if (err instanceof UsageError) {
-    summary(`## Review queue: gagal\n\n${message.replace(/[<>]/g, "")}`);
-  }
-  logError(message);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch((err) => {
+    const message = err && err.message ? err.message : String(err);
+    if (err instanceof UsageError) {
+      summary(`## Review queue: gagal\n\n${message.replace(/[<>]/g, "")}`);
+    }
+    logError(message);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { ACTIONS, UsageError, parseInput, revokeClaim, main };
