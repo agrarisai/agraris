@@ -8,6 +8,8 @@ const assert = require("node:assert/strict");
 
 process.env.SUPABASE_URL = "https://example.supabase.co";
 process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-key";
+// Di CI ringkasan ditulis ke file ini; kosongkan agar teksnya tercetak ke log.
+delete process.env.GITHUB_STEP_SUMMARY;
 
 const { ACTIONS, UsageError, parseInput, revokeClaim } = require("../scripts/review-action.js");
 
