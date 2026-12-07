@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "list = lihat antrean, approve = setujui, reject = hapus submission pending, set-contract / set-demo = isi contract address / demo link (agent mana pun), set-avatar = value on/off untuk avatar GitHub, set-erc8004 = ID angka ERC-8004, revoke-claim = cabut akses edit/klaim sebuah listing (isi id atau nama)"
+        description: "list = lihat antrean, approve = setujui, reject = hapus submission pending, set-contract / set-demo = isi contract address / demo link (agent mana pun), set-avatar = value on/off untuk avatar GitHub, set-erc8004 = ID angka ERC-8004, revoke-claim = cabut akses edit/klaim sebuah listing (isi id atau nama), list-unclaimed = daftar listing yang belum diklaim pemiliknya"
         type: choice
         options:
           - list
@@ -17,6 +17,7 @@ on:
           - set-avatar
           - set-erc8004
           - revoke-claim
+          - list-unclaimed
         default: list
         required: true
       name:

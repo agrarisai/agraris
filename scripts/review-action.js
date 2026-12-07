@@ -60,7 +60,7 @@ const {
   appendSummary,
 } = require("./review-lib");
 
-const ACTIONS = ["list", "approve", "reject", "set-contract", "set-demo", "set-avatar", "set-erc8004", "revoke-claim"];
+const ACTIONS = ["list", "approve", "reject", "set-contract", "set-demo", "set-avatar", "set-erc8004", "revoke-claim", "list-unclaimed"];
 const SET_ACTIONS = {
   "set-contract": { column: "contract_address", label: "contract address" },
   "set-demo": { column: "demo_url", label: "demo link" },
@@ -113,7 +113,7 @@ function parseInput(env) {
     }
   }
 
-  if (action !== "list" && !id && !name) {
+  if (action !== "list" && action !== "list-unclaimed" && !id && !name) {
     throw new UsageError(`${action} butuh id atau name.`);
   }
 
@@ -232,6 +232,37 @@ async function listPending() {
   }
   summary(parts.join("\n"));
   log(`Listed ${rows.length} pending submission(s).`);
+}
+
+// Listing yang sudah disetujui tapi belum punya pemegang tautan edit
+// (status_token kosong): masuk lewat SQL kami, atau tautannya sudah dicabut.
+// Ini daftar yang perlu diajak mengklaim lewat claim.html.
+async function listUnclaimed() {
+  const query = [
+    "select=id,name,repo_url,kind,created_at",
+    filter("approved", "eq", "true"),
+    "status_token=is.null",
+    "order=created_at.asc",
+    `limit=${LIST_LIMIT}`,
+  ].join("&");
+  const { data } = await rest("GET", "agents", query);
+  const rows = Array.isArray(data) ? data : [];
+
+  const parts = ["## Listing belum diklaim", ""];
+  if (rows.length === 0) {
+    parts.push("Semua listing yang disetujui sudah punya pemilik yang memegang tautan edit.");
+  } else {
+    parts.push(`${rows.length} listing belum diklaim${rows.length === LIST_LIMIT ? ` (ditampilkan ${LIST_LIMIT} yang paling lama)` : ""}.`, "");
+    parts.push("| Name | Jenis | Repo | Tautan klaim |", "| --- | --- | --- | --- |");
+    for (const row of rows) {
+      parts.push(
+        `| ${safeMd(row.name, MAX_NAME_LENGTH)} | ${kindLabel(row.kind)} | ${safeMd(row.repo_url, 200)} | agraris[.]xyz/claim[.]html?id=${String(row.id)} |`
+      );
+    }
+    parts.push("", "Belum diklaim = belum ada yang memegang tautan edit. Teks ditampilkan dengan [.] supaya tidak bisa diklik.");
+  }
+  summary(parts.join("\n"));
+  log(`Listed ${rows.length} unclaimed listing(s).`);
 }
 
 // Cari tepat satu baris pending; kalau tidak bisa, lempar UsageError
@@ -394,6 +425,7 @@ async function main() {
   requireEnv(["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]);
 
   if (input.action === "list") return listPending();
+  if (input.action === "list-unclaimed") return listUnclaimed();
   if (input.action === "approve") return approve(input);
   if (input.action === "reject") return reject(input);
   if (input.action === "revoke-claim") return revokeClaim(input);
@@ -411,4 +443,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { ACTIONS, UsageError, parseInput, revokeClaim, main };
+module.exports = { ACTIONS, UsageError, parseInput, revokeClaim, listUnclaimed, main };
