@@ -25,6 +25,8 @@ const { LISTING_FILE, MAX_FILE_CHARS, parseListingFile, normalizeRepoUrl } = req
 const MAX_NEW_PER_RUN = 10;
 const MAX_SEARCH_PAGES = 3;
 const FETCH_TIMEOUT_MS = 10000;
+const MAX_RETRIES = 3;
+const MAX_WAIT_MS = 70000;
 const REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
 function log(message) {
@@ -52,14 +54,34 @@ async function ghGet(path, { token, accept, fetchImpl = fetch } = {}) {
   }
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Pencarian kode dibatasi ketat (HTTP 429/403 sementara). Tunggu sesuai
+// Retry-After (atau 60 detik) lalu coba lagi, paling banyak MAX_RETRIES kali.
+async function searchWithRetry(path, { token, fetchImpl = fetch, wait = sleep } = {}) {
+  let res = null;
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    res = await ghGet(path, { token, fetchImpl });
+    if (!res || res.ok || (res.status !== 429 && res.status !== 403)) return res;
+    if (attempt === MAX_RETRIES) break;
+    const header = res.headers && typeof res.headers.get === "function" ? Number(res.headers.get("retry-after")) : NaN;
+    const waitMs = Math.min(MAX_WAIT_MS, Number.isFinite(header) && header > 0 ? header * 1000 : 60000);
+    log(`search limited (HTTP ${res.status}); waiting ${Math.round(waitMs / 1000)}s`);
+    await wait(waitMs);
+  }
+  return res;
+}
+
 // Repo (owner/name) yang punya agraris.json di root. Hasil pencarian kode
 // hanya dipakai untuk MENEMUKAN repo; isi file dibaca ulang dari branch
 // default.
-async function findRepos({ token, fetchImpl = fetch } = {}) {
+async function findRepos({ token, fetchImpl = fetch, wait = sleep } = {}) {
   const found = new Set();
   for (let page = 1; page <= MAX_SEARCH_PAGES; page++) {
     const q = encodeURIComponent(`filename:${LISTING_FILE} path:/`);
-    const res = await ghGet(`/search/code?q=${q}&per_page=100&page=${page}`, { token, fetchImpl });
+    const res = await searchWithRetry(`/search/code?q=${q}&per_page=100&page=${page}`, { token, fetchImpl, wait });
     if (!res || !res.ok) {
       log(`search page ${page} unavailable${res ? ` (HTTP ${res.status})` : ""}`);
       break;

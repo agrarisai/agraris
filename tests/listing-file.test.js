@@ -123,3 +123,22 @@ test("findRepos keeps only root agraris.json hits with a valid repo name", async
   ]);
   assert.deepEqual(await findRepos({ fetchImpl }), ["acme/agent"]);
 });
+
+test("findRepos waits and retries when the search is limited", async () => {
+  let calls = 0;
+  const waits = [];
+  const fetchImpl = async () => {
+    calls += 1;
+    if (calls < 3) return { ok: false, status: 429, headers: { get: () => "5" } };
+    return ok({ items: [{ path: "agraris.json", repository: { full_name: "acme/agent" } }] });
+  };
+  const repos = await findRepos({ fetchImpl, wait: async (ms) => waits.push(ms) });
+  assert.deepEqual(repos, ["acme/agent"]);
+  assert.deepEqual(waits, [5000, 5000]);
+});
+
+test("findRepos gives up after the retry limit without throwing", async () => {
+  const fetchImpl = async () => ({ ok: false, status: 429, headers: { get: () => null } });
+  const repos = await findRepos({ fetchImpl, wait: async () => {} });
+  assert.deepEqual(repos, []);
+});
