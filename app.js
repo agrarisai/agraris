@@ -137,6 +137,7 @@ const AGENT_LOGOS = {
   "https://github.com/siroagent/siro": "logos/siro.webp",
   "https://github.com/oculonlive/oculon": "logos/oculon.webp",
   "https://github.com/hey-research-lab/hey-research-open": "logos/hey-research-lab.webp",
+  "https://github.com/usebrainchain/brainchain-mcp": "logos/brainchain-mcp.webp",
 };
 
 function agentLogoPath(listing) {
