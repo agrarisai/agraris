@@ -24,7 +24,7 @@ const { buildQueries } = require("./suggestion-lib");
 const { LISTING_FILE, MAX_FILE_CHARS, parseListingFile, normalizeRepoUrl } = require("./listing-file-lib");
 
 const MAX_NEW_PER_RUN = 10;
-const MAX_REPOS_PER_RUN = 150; // batas panggilan GitHub (GITHUB_TOKEN: 1000/jam)
+const MAX_REPOS_PER_RUN = 400; // batas panggilan GitHub (GITHUB_TOKEN: 1000/jam)
 const MAX_SEARCH_PAGES = 3;
 const FETCH_TIMEOUT_MS = 10000;
 const MAX_RETRIES = 3;
@@ -126,6 +126,23 @@ async function findRepos({ token, fetchImpl = fetch, wait = sleep, now = new Dat
 
 // → { state: "ok", listing } | { state: "skip", reason } | { state: "error" }
 async function readRepoListing(fullName, { token, fetchImpl = fetch } = {}) {
+  // File dulu: hampir semua repo tidak punya agraris.json (404), jadi satu
+  // panggilan cukup. Data repo (fork, arsip, privat) baru dibaca bila file ada.
+  const fileRes = await ghGet(`/repos/${fullName}/contents/${LISTING_FILE}`, {
+    token,
+    accept: "application/vnd.github.raw+json",
+    fetchImpl,
+  });
+  if (!fileRes) return { state: "error" };
+  if (fileRes.status === 404) return { state: "skip", reason: "no_file" };
+  if (!fileRes.ok) return { state: "error" };
+  let text;
+  try {
+    text = (await fileRes.text()).slice(0, MAX_FILE_CHARS + 1);
+  } catch {
+    return { state: "error" };
+  }
+
   const repoRes = await ghGet(`/repos/${fullName}`, { token, fetchImpl });
   if (!repoRes) return { state: "error" };
   if (repoRes.status === 404) return { state: "skip", reason: "repo_unavailable" };
@@ -141,20 +158,6 @@ async function readRepoListing(fullName, { token, fetchImpl = fetch } = {}) {
   if (meta.archived) return { state: "skip", reason: "archived" };
   if (meta.disabled) return { state: "skip", reason: "disabled" };
 
-  const fileRes = await ghGet(`/repos/${fullName}/contents/${LISTING_FILE}`, {
-    token,
-    accept: "application/vnd.github.raw+json",
-    fetchImpl,
-  });
-  if (!fileRes) return { state: "error" };
-  if (fileRes.status === 404) return { state: "skip", reason: "no_file" };
-  if (!fileRes.ok) return { state: "error" };
-  let text;
-  try {
-    text = (await fileRes.text()).slice(0, MAX_FILE_CHARS + 1);
-  } catch {
-    return { state: "error" };
-  }
   // Pakai nama repo dari API (huruf besar/kecil yang benar), bukan dari pencarian.
   const repoUrl = `https://github.com/${typeof meta.full_name === "string" ? meta.full_name : fullName}`;
   const parsed = parseListingFile(text, repoUrl);
@@ -183,7 +186,7 @@ async function main() {
     throw new Error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
   }
   const repos = await findRepos({ token });
-  log(`${repos.length} repo(s) with ${LISTING_FILE} found`);
+  log(`${repos.length} candidate repo(s) found`);
 
   let created = 0;
   const reasons = {};
