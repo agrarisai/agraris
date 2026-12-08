@@ -20,9 +20,11 @@
 // Env vars: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GITHUB_TOKEN.
 
 const { rest, filter } = require("./review-lib");
+const { buildQueries } = require("./suggestion-lib");
 const { LISTING_FILE, MAX_FILE_CHARS, parseListingFile, normalizeRepoUrl } = require("./listing-file-lib");
 
 const MAX_NEW_PER_RUN = 10;
+const MAX_REPOS_PER_RUN = 150; // batas panggilan GitHub (GITHUB_TOKEN: 1000/jam)
 const MAX_SEARCH_PAGES = 3;
 const FETCH_TIMEOUT_MS = 10000;
 const MAX_RETRIES = 3;
@@ -60,12 +62,12 @@ function sleep(ms) {
 
 // Pencarian kode dibatasi ketat (HTTP 429/403 sementara). Tunggu sesuai
 // Retry-After (atau 60 detik) lalu coba lagi, paling banyak MAX_RETRIES kali.
-async function searchWithRetry(path, { token, fetchImpl = fetch, wait = sleep } = {}) {
+async function searchWithRetry(path, { token, fetchImpl = fetch, wait = sleep, retries = MAX_RETRIES } = {}) {
   let res = null;
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     res = await ghGet(path, { token, fetchImpl });
     if (!res || res.ok || (res.status !== 429 && res.status !== 403)) return res;
-    if (attempt === MAX_RETRIES) break;
+    if (attempt >= retries) break;
     const header = res.headers && typeof res.headers.get === "function" ? Number(res.headers.get("retry-after")) : NaN;
     const waitMs = Math.min(MAX_WAIT_MS, Number.isFinite(header) && header > 0 ? header * 1000 : 60000);
     log(`search limited (HTTP ${res.status}); waiting ${Math.round(waitMs / 1000)}s`);
@@ -74,32 +76,50 @@ async function searchWithRetry(path, { token, fetchImpl = fetch, wait = sleep } 
   return res;
 }
 
-// Repo (owner/name) yang punya agraris.json di root. Hasil pencarian kode
-// hanya dipakai untuk MENEMUKAN repo; isi file dibaca ulang dari branch
-// default.
-async function findRepos({ token, fetchImpl = fetch, wait = sleep } = {}) {
+// Repo (owner/name) kandidat. Dua jalur:
+//   1. pencarian kode `filename:agraris.json path:/` (sekali coba; dari
+//      Actions sering dibatasi HTTP 429, jadi hanya bonus);
+//   2. pencarian repo: topik `agraris` (jalur sengaja dari builder) dan
+//      kueri robinhood-chain yang sama dengan Find agent suggestions.
+// Hasil pencarian hanya dipakai untuk MENEMUKAN repo; ada tidaknya file dan
+// isinya dibaca dari branch default di readRepoListing().
+async function findRepos({ token, fetchImpl = fetch, wait = sleep, now = new Date() } = {}) {
   const found = new Set();
-  for (let page = 1; page <= MAX_SEARCH_PAGES; page++) {
-    const q = encodeURIComponent(`filename:${LISTING_FILE} path:/`);
-    const res = await searchWithRetry(`/search/code?q=${q}&per_page=100&page=${page}`, { token, fetchImpl, wait });
-    if (!res || !res.ok) {
-      log(`search page ${page} unavailable${res ? ` (HTTP ${res.status})` : ""}`);
-      break;
-    }
-    let body;
+  const add = (full) => {
+    if (typeof full === "string" && REPO_PATTERN.test(full)) found.add(full);
+  };
+
+  const q = encodeURIComponent(`filename:${LISTING_FILE} path:/`);
+  const codeRes = await searchWithRetry(`/search/code?q=${q}&per_page=100`, { token, fetchImpl, wait, retries: 0 });
+  if (codeRes && codeRes.ok) {
     try {
-      body = await res.json();
-    } catch {
-      break;
-    }
-    const items = Array.isArray(body.items) ? body.items : [];
-    for (const item of items) {
-      const full = item && item.repository && item.repository.full_name;
-      if (item && item.path === LISTING_FILE && typeof full === "string" && REPO_PATTERN.test(full)) {
-        found.add(full);
+      const body = await codeRes.json();
+      for (const item of Array.isArray(body.items) ? body.items : []) {
+        if (item && item.path === LISTING_FILE && item.repository) add(item.repository.full_name);
       }
+    } catch {
+      // ignore: the repo search below still runs
     }
-    if (items.length < 100) break;
+  } else {
+    log(`code search unavailable${codeRes ? ` (HTTP ${codeRes.status})` : ""}; using repo search`);
+  }
+
+  const queries = ["topic:agraris fork:false archived:false", ...buildQueries(now)];
+  for (const query of queries) {
+    const res = await searchWithRetry(
+      `/search/repositories?q=${encodeURIComponent(query)}&sort=updated&per_page=100`,
+      { token, fetchImpl, wait, retries: 1 }
+    );
+    if (!res || !res.ok) {
+      log(`repo search unavailable${res ? ` (HTTP ${res.status})` : ""}`);
+      continue;
+    }
+    try {
+      const body = await res.json();
+      for (const item of Array.isArray(body.items) ? body.items : []) add(item && item.full_name);
+    } catch {
+      // ignore this query
+    }
   }
   return [...found];
 }
@@ -167,11 +187,22 @@ async function main() {
 
   let created = 0;
   const reasons = {};
+  let checked = 0;
   for (const fullName of repos) {
+    if (checked >= MAX_REPOS_PER_RUN) {
+      log("repo check limit reached; the rest waits for the next run");
+      break;
+    }
     if (created >= MAX_NEW_PER_RUN) {
       log("limit reached; the rest waits for the next run");
       break;
     }
+    // Repo yang sudah terdaftar dilewati sebelum memanggil GitHub lagi.
+    if (await alreadyListed(`https://github.com/${fullName}`)) {
+      reasons.already_listed = (reasons.already_listed || 0) + 1;
+      continue;
+    }
+    checked += 1;
     const result = await readRepoListing(fullName, { token });
     if (result.state === "error") {
       log(`${fullName}: GitHub unavailable, will retry next run`);
