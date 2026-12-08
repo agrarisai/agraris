@@ -248,6 +248,28 @@ git push -u origin main</code></pre>
       </ul>
     </section>
 
+    <section class="content-page guide-section reveal" id="list-by-file">
+      <h3>Or list with one file</h3>
+      <p>
+        No form needed. Add a file named <code>agraris.json</code> to the
+        root of your public GitHub repo:
+      </p>
+      <pre class="code-block"><code>{
+  "name": "Your Agent",
+  "description": "What it does, in one or two plain sentences.",
+  "version": "1.0.0",
+  "kind": "agent",
+  "category": ["analytics", "data"],
+  "demo_url": "https://your-site.example"
+}</code></pre>
+      <ul>
+        <li><strong>We read it once a day.</strong> The repo link comes from where the file is found, not from the file. Forks and archived repos are skipped.</li>
+        <li><strong>Review still comes first.</strong> The listing is checked by hand before it appears.</li>
+        <li><strong>Limits.</strong> <code>kind</code> is <code>agent</code> or <code>tool</code>. Up to 5 categories, lowercase letters, numbers and hyphens. <code>demo_url</code> is optional and must start with https.</li>
+        <li><strong>Edit later.</strong> Once it appears, <a href="claim.html">claim it</a> with a code in a second file to get your private edit link.</li>
+      </ul>
+    </section>
+
     <section class="content-page guide-section reveal" id="step-5">
       <h3>Step 5. After your listing appears</h3>
       <ul>

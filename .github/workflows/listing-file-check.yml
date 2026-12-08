@@ -1,0 +1,38 @@
+name: Listing file check
+
+# Daftar lewat satu file: mencari repo publik yang punya agraris.json di
+# root dan membuat listing PENDING (approved = false) dari isinya. Listing
+# tetap direview manual lewat Review queue. Hanya membaca dari GitHub;
+# menulis ke database lewat service role. Lihat scripts/listing-file-check.js.
+on:
+  schedule:
+    # Sekali sehari, 03.17 UTC (10.17 WIB).
+    - cron: "17 3 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: listing-file-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Look for agraris.json files
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/listing-file-check.js
