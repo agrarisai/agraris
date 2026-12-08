@@ -107,7 +107,7 @@ test("readRepoListing reports a missing file and a GitHub failure differently", 
   assert.deepEqual(await readRepoListing("acme/agent", { fetchImpl: down }), { state: "error" });
 });
 
-test("findRepos keeps only root agraris.json hits with a valid repo name", async () => {
+test("findRepos combines code search hits with repo search results", async () => {
   const fetchImpl = mockFetch([
     [
       "/search/code",
@@ -120,25 +120,24 @@ test("findRepos keeps only root agraris.json hits with a valid repo name", async
           ],
         }),
     ],
+    ["/search/repositories", () => ok({ items: [{ full_name: "zed/tool" }, { full_name: "acme/agent" }] })],
   ]);
-  assert.deepEqual(await findRepos({ fetchImpl }), ["acme/agent"]);
-});
-
-test("findRepos waits and retries when the search is limited", async () => {
-  let calls = 0;
-  const waits = [];
-  const fetchImpl = async () => {
-    calls += 1;
-    if (calls < 3) return { ok: false, status: 429, headers: { get: () => "5" } };
-    return ok({ items: [{ path: "agraris.json", repository: { full_name: "acme/agent" } }] });
-  };
-  const repos = await findRepos({ fetchImpl, wait: async (ms) => waits.push(ms) });
-  assert.deepEqual(repos, ["acme/agent"]);
-  assert.deepEqual(waits, [5000, 5000]);
-});
-
-test("findRepos gives up after the retry limit without throwing", async () => {
-  const fetchImpl = async () => ({ ok: false, status: 429, headers: { get: () => null } });
   const repos = await findRepos({ fetchImpl, wait: async () => {} });
-  assert.deepEqual(repos, []);
+  assert.deepEqual(repos.sort(), ["acme/agent", "zed/tool"]);
+});
+
+test("findRepos still finds repos by search when code search is limited", async () => {
+  const fetchImpl = async (url) => {
+    if (url.includes("/search/code")) return { ok: false, status: 429, headers: { get: () => null } };
+    return ok({ items: [{ full_name: "zed/tool" }] });
+  };
+  const waits = [];
+  const repos = await findRepos({ fetchImpl, wait: async (ms) => waits.push(ms) });
+  assert.deepEqual(repos, ["zed/tool"]);
+  assert.deepEqual(waits, []);
+});
+
+test("findRepos returns an empty list when every search fails", async () => {
+  const fetchImpl = async () => ({ ok: false, status: 429, headers: { get: () => null } });
+  assert.deepEqual(await findRepos({ fetchImpl, wait: async () => {} }), []);
 });
