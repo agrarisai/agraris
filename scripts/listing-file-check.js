@@ -13,6 +13,7 @@
 //     file, jadi file tidak bisa mendaftarkan repo orang lain;
 //   - fork, repo diarsipkan dan repo privat dilewati;
 //   - repo yang sudah ada di tabel agents (status apa pun) dilewati;
+//   - repo yang pernah ditolak (tabel rejected_repos) dilewati;
 //   - paling banyak MAX_NEW_PER_RUN listing baru per run;
 //   - log hanya mencetak nama repo dan kode alasan, tidak mencetak env var,
 //     token, atau isi file.
@@ -174,6 +175,13 @@ async function alreadyListed(repoUrl) {
   return Array.isArray(data) && data.some((row) => normalizeRepoUrl(row.repo_url) === want);
 }
 
+// Repo yang pernah ditolak lewat Review queue (tabel rejected_repos).
+// Gagal membaca = run gagal, supaya repo yang ditolak tidak muncul lagi.
+async function loadRejected() {
+  const { data } = await rest("GET", "rejected_repos", "select=repo_url&limit=5000");
+  return new Set((Array.isArray(data) ? data : []).map((row) => normalizeRepoUrl(row.repo_url)));
+}
+
 async function insertPending(listing) {
   const body = { ...listing, approved: false };
   const { data } = await rest("POST", "agents", "select=id", { body, prefer: "return=representation" });
@@ -188,6 +196,7 @@ async function main() {
   const repos = await findRepos({ token });
   log(`${repos.length} candidate repo(s) found`);
 
+  const rejected = await loadRejected();
   let created = 0;
   const reasons = {};
   let checked = 0;
@@ -199,6 +208,11 @@ async function main() {
     if (created >= MAX_NEW_PER_RUN) {
       log("limit reached; the rest waits for the next run");
       break;
+    }
+    // Repo yang pernah ditolak dilewati sebelum memanggil GitHub.
+    if (rejected.has(normalizeRepoUrl(`https://github.com/${fullName}`))) {
+      reasons.rejected_before = (reasons.rejected_before || 0) + 1;
+      continue;
     }
     // Repo yang sudah terdaftar dilewati sebelum memanggil GitHub lagi.
     if (await alreadyListed(`https://github.com/${fullName}`)) {
@@ -213,6 +227,10 @@ async function main() {
     }
     if (result.state === "skip") {
       reasons[result.reason] = (reasons[result.reason] || 0) + 1;
+      continue;
+    }
+    if (rejected.has(normalizeRepoUrl(result.listing.repo_url))) {
+      reasons.rejected_before = (reasons.rejected_before || 0) + 1;
       continue;
     }
     if (await alreadyListed(result.listing.repo_url)) {
@@ -233,4 +251,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { findRepos, readRepoListing, alreadyListed, insertPending, main };
+module.exports = { findRepos, readRepoListing, alreadyListed, loadRejected, insertPending, main };
