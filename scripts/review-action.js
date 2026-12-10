@@ -16,7 +16,9 @@
 //   list    — tulis daftar pending (name, id, repo_url, created_at) ke
 //             GITHUB_STEP_SUMMARY.
 //   approve — set approved = true pada SATU baris pending yang cocok.
-//   reject  — hapus SATU baris pending yang cocok.
+//   reject  — hapus SATU baris pending yang cocok. repo_url-nya dicatat di
+//             tabel rejected_repos (supabase/migration-rejected-repos.sql)
+//             supaya Listing file check tidak membuatnya lagi.
 //   Cocok = id sama, atau name sama persis (kalau keduanya diisi, keduanya
 //   harus cocok). 0 baris cocok → gagal. Lebih dari 1 baris cocok tanpa
 //   id → gagal dan tampilkan daftar id. Baris approved = true tidak
@@ -59,6 +61,7 @@ const {
   formatUtc,
   appendSummary,
 } = require("./review-lib");
+const { normalizeRepoUrl } = require("./listing-file-lib");
 
 const ACTIONS = ["list", "approve", "reject", "set-contract", "set-demo", "set-avatar", "set-erc8004", "revoke-claim", "list-unclaimed"];
 const SET_ACTIONS = {
@@ -322,6 +325,13 @@ async function approve(target) {
 
 async function reject(target) {
   const row = await resolveOne("reject", target);
+  // Catat dulu: kalau gagal (mis. migrasi belum dijalankan), baris tidak dihapus.
+  if (row.repo_url) {
+    await rest("POST", "rejected_repos", "on_conflict=repo_url", {
+      body: { repo_url: normalizeRepoUrl(row.repo_url) },
+      prefer: "resolution=ignore-duplicates,return=minimal",
+    });
+  }
   const query = [filter("id", "eq", row.id), filter("approved", "eq", "false"), "select=id,name,kind"].join("&");
   const { data } = await rest("DELETE", "agents", query, { prefer: "return=representation" });
   const deleted = Array.isArray(data) ? data : [];
@@ -443,4 +453,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { ACTIONS, UsageError, parseInput, revokeClaim, listUnclaimed, main };
+module.exports = { ACTIONS, UsageError, parseInput, revokeClaim, reject, listUnclaimed, main };
