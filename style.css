@@ -6479,3 +6479,17 @@ html::after {
 }
 .wanted-spotlight strong { display: block; }
 .wanted-spotlight[hidden] { display: none; }
+
+/* Collections page */
+.collection-intro { margin: 8px 0 18px; font-size: 14px; line-height: 1.5; opacity: .85; }
+.collection-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.collection-grid[hidden], #agent-list[hidden] { display: none; }
+.collection-card {
+  display: flex; flex-direction: column; gap: 8px;
+  border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 18px; text-decoration: none; color: inherit;
+}
+.collection-card:hover, .collection-card:focus-visible { border-color: var(--green); }
+.collection-card-title { font-family: "Fraunces", serif; font-size: 20px; font-weight: 600; }
+.collection-card-blurb { font-size: 14px; line-height: 1.5; }
+.collection-card-count { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--green); }
