@@ -6493,3 +6493,28 @@ html::after {
 .collection-card-title { font-family: "Fraunces", serif; font-size: 20px; font-weight: 600; }
 .collection-card-blurb { font-size: 14px; line-height: 1.5; }
 .collection-card-count { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--green); }
+
+/* agraris.json checker (check.html) */
+.check-box { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.check-label { font-family: "IBM Plex Mono", monospace; font-size: 13px; margin-top: 10px; }
+.check-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.check-input, .check-text {
+  font: inherit; font-family: "IBM Plex Mono", monospace; font-size: 14px;
+  padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55); color: inherit; min-width: 0;
+}
+.check-input { flex: 1 1 260px; }
+.check-text { width: 100%; box-sizing: border-box; resize: vertical; line-height: 1.5; }
+:root[data-theme="dark"] .check-input, :root[data-theme="dark"] .check-text { background: rgba(20, 30, 22, 0.7); }
+.check-hint { margin: 0; font-size: 13px; opacity: .75; }
+.check-card { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 14px; }
+.check-good { border-color: var(--green); }
+.check-bad { border-color: #b4553f; }
+.check-card strong { display: block; font-family: "Fraunces", serif; font-size: 18px; }
+.check-good strong { color: var(--green); }
+.check-bad strong { color: #b4553f; }
+.check-sub { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
+.check-list { margin: 8px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+.check-preview-label { margin: 16px 0 6px; font-family: "IBM Plex Mono", monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
+.check-preview { cursor: default; }
+.check-preview .kind-badge { margin-left: 10px; }
