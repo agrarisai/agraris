@@ -140,6 +140,7 @@ const AGENT_LOGOS = {
   "https://github.com/usebrainchain/brainchain-mcp": "logos/brainchain-mcp.webp",
   "https://github.com/orrery-agent-tech/orrery-agent": "logos/orrery.webp",
   "https://github.com/halcorhq/halcor": "logos/halcor.webp",
+  "https://github.com/actuaryai/mcp": "logos/actuary.webp",
 };
 
 function agentLogoPath(listing) {
