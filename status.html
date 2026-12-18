@@ -212,6 +212,12 @@
           <span class="hint" id="edit-erc8004-hint">Digits only. If the listing also has a contract owner signature, we compare the wallet that owns the ID with the signer and show the result. Information only, not an endorsement. Leave empty to remove it.</span>
         </div>
 
+        <div class="field">
+          <label for="edit-x">X account (optional)</label>
+          <input type="text" id="edit-x" name="x_handle" placeholder="@yourhandle" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="edit-x-hint" />
+          <span class="hint" id="edit-x-hint">Shown on your listing as a link to your X profile. Provided by the builder and not verified by Agraris. Leave empty to remove it.</span>
+        </div>
+
         <div class="form-actions">
           <button type="submit" class="btn btn-solid" id="edit-save-btn">Save changes</button>
           <button type="button" class="btn" id="edit-cancel-btn">Close</button>
@@ -272,6 +278,7 @@
   <script src="scroll-reveal.js"></script>
   <script src="badge-share.js"></script>
   <script src="checklist-lib.js"></script>
+  <script src="x-handle-lib.js"></script>
   <script src="status.js"></script>
 </body>
 </html>

@@ -397,6 +397,27 @@ async function loadErc8004Identity(root, agent) {
   }
 }
 
+// X account, filled in by the builder (supabase/migration-x-handle.sql).
+// Read on its own so the page keeps working if the column is not there yet.
+// Only a link to the profile: nothing is fetched from X, and it is not
+// verified. The handle is checked again here before it becomes a link.
+async function loadXAccount(root, agent) {
+  const row = root.querySelector("#x-row");
+  if (!row || !agent || !agent.id || !window.AgrarisXHandle) return;
+  try {
+    const res = await supabaseClient.from("agents").select("x_handle").eq("id", agent.id).maybeSingle();
+    const handle = res && res.data && res.data.x_handle;
+    const url = window.AgrarisXHandle.profileUrl(handle);
+    if (res.error || !url) return;
+    const link = row.querySelector(".x-link");
+    link.href = url;
+    link.textContent = `@${handle}`;
+    row.hidden = false;
+  } catch {
+    // Not available: the row stays hidden.
+  }
+}
+
 // Result of the server-side owner check (scripts/erc8004-check.js,
 // supabase/migration-erc8004-check.sql). Compares the wallet that owns the ID
 // in the ERC-8004 registry with the wallet that signed the owner proof for
@@ -766,6 +787,14 @@ function categoryIcon(name) {
         </div>
       </div>
 
+      <div class="detail-row detail-x" id="x-row" hidden>
+        <div class="detail-row-label">X account</div>
+        <div>
+          <a class="x-link" href="#" target="_blank" rel="noopener noreferrer nofollow"></a>
+          <p class="x-note">Provided by the builder. Not verified by Agraris, and a listing is not an endorsement.</p>
+        </div>
+      </div>
+
       <div class="detail-row detail-published">
         <div class="detail-row-label">Published</div>
         <div>${escapeHtml(formatDate(agent.created_at))}</div>
@@ -848,6 +877,7 @@ function categoryIcon(name) {
     loadBuilderMore(container, agent);
     loadWantedAnswer(container, agent);
     loadErc8004Identity(container, agent);
+    loadXAccount(container, agent);
     initWeeklyCard(container, agent);
     initCopyBadgeButton(container);
     initEmbedSnippet(container, agent.id);

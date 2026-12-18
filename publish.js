@@ -259,6 +259,15 @@
       return;
     }
 
+    // Optional. Same format as the database check constraint in
+    // supabase/migration-x-handle.sql; "@name" and profile links are accepted.
+    const xHandleInput = form.x_handle ? window.AgrarisXHandle.normalize(form.x_handle.value) : { ok: true, handle: "" };
+    if (!xHandleInput.ok) {
+      setMessage(window.AgrarisXHandle.HELP, "error");
+      return;
+    }
+    const xHandle = xHandleInput.handle;
+
     const category = categoryRaw
       .split(",")
       .map((s) => s.trim())
@@ -298,6 +307,12 @@
     // erc8004_agent_id column hasn't been added yet (supabase/migration-erc8004.sql).
     if (erc8004Id) {
       payload.erc8004_agent_id = erc8004Id;
+    }
+
+    // Only sent when filled in, so publishing keeps working even if the
+    // x_handle column hasn't been added yet (supabase/migration-x-handle.sql).
+    if (xHandle) {
+      payload.x_handle = xHandle;
     }
 
     // Only sent when ticked, so publishing keeps working even if the

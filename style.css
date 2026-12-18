@@ -6220,6 +6220,11 @@ html::after {
 .erc8004-value { font-family: var(--font-mono, monospace); }
 .erc8004-note { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; opacity: 0.7; }
 
+/* Listing page: X account row (builder-provided, not verified). */
+.detail-x[hidden] { display: none; }
+.x-link { font-family: var(--font-mono, monospace); color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.x-note { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; opacity: 0.7; }
+
 /* Owner check result: ID owner vs. the wallet that signed for the contract. */
 .erc8004-check { margin-top: 9px; border: 1px solid var(--line-soft); border-radius: 10px; overflow: hidden; font-size: 12.5px; }
 .erc8004-check-row { display: grid; grid-template-columns: 6.8em 1fr; gap: 8px; padding: 6px 10px; }
