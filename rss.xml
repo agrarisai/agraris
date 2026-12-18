@@ -5,14 +5,6 @@
     <link>https://agrarisai.github.io/agraris/</link>
     <description>New AI agents and tools published to the Agraris registry for Robinhood Chain</description>
     <item>
-      <title>[Tool] Agraris</title>
-      <link>https://agrarisai.github.io/agraris/agent.html?id=3b7bd562-7a9f-45c9-94b6-eab60681df28</link>
-      <description>Open registry of AI agents and tools on Robinhood Chain. Browse listings, publish yours, or claim one.</description>
-      <category>Tool</category>
-      <pubDate>Fri, 18 Dec 2026 17:12:09 GMT</pubDate>
-      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=3b7bd562-7a9f-45c9-94b6-eab60681df28</guid>
-    </item>
-    <item>
       <title>[Tool] Actuary</title>
       <link>https://agrarisai.github.io/agraris/agent.html?id=306d0073-0ce0-4e2b-b1d3-8c48785149e0</link>
       <description>A pre-trade gate for AI agents on Robinhood Chain. Before an agent buys a token, it sends the token and its own policy and gets back ALLOW, DENY or REVIEW, with the rules that fired, the facts they read and a signed receipt. Rule-based today. It never trades.</description>
@@ -318,20 +310,20 @@
       <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=13436815-c01f-427a-bda5-1cbd23cd8842</guid>
     </item>
     <item>
-      <title>[Tool] robinhood-chain-mcp</title>
-      <link>https://agrarisai.github.io/agraris/agent.html?id=9655177f-68cf-44c4-84a2-680a49b4a349</link>
-      <description>Read-only MCP server giving AI agents live intelligence on Robinhood Chain — tokens, wallets, Chainlink feeds, heat scores, and tracking error on tokenized equities (the spread between onchain price and the underlying share price). Zero API keys, reference implementation of the open RHC Agent Schema.</description>
-      <category>Tool</category>
-      <pubDate>Tue, 15 Sep 2026 14:45:53 GMT</pubDate>
-      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=9655177f-68cf-44c4-84a2-680a49b4a349</guid>
-    </item>
-    <item>
       <title>[Tool] ScanHood</title>
       <link>https://agrarisai.github.io/agraris/agent.html?id=f628c3b6-15e8-4779-937b-739fee06a603</link>
       <description>Token safety scanner for Robinhood Chain — honeypot and rug-pull detection, LP-lock checks, contract verification, and deployer reputation, returning a simple PASS/CAUTION/DANGER verdict via MCP.</description>
       <category>Tool</category>
       <pubDate>Tue, 15 Sep 2026 14:45:53 GMT</pubDate>
       <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=f628c3b6-15e8-4779-937b-739fee06a603</guid>
+    </item>
+    <item>
+      <title>[Tool] robinhood-chain-mcp</title>
+      <link>https://agrarisai.github.io/agraris/agent.html?id=9655177f-68cf-44c4-84a2-680a49b4a349</link>
+      <description>Read-only MCP server giving AI agents live intelligence on Robinhood Chain — tokens, wallets, Chainlink feeds, heat scores, and tracking error on tokenized equities (the spread between onchain price and the underlying share price). Zero API keys, reference implementation of the open RHC Agent Schema.</description>
+      <category>Tool</category>
+      <pubDate>Tue, 15 Sep 2026 14:45:53 GMT</pubDate>
+      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=9655177f-68cf-44c4-84a2-680a49b4a349</guid>
     </item>
     <item>
       <title>Olas (open-autonomy)</title>
@@ -364,14 +356,6 @@
       <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=bb87c1d3-1c04-4700-89e3-42b8a3b834d4</guid>
     </item>
     <item>
-      <title>[Tool] Robinhood Toolkit</title>
-      <link>https://agrarisai.github.io/agraris/agent.html?id=588d4eef-6228-434d-ae12-939d7ee1a36c</link>
-      <description>Practical developer toolkit for Robinhood Chain — verified network parameters (checked against live RPC, not just docs) and a prompt library for coding agents to build on the chain.</description>
-      <category>Tool</category>
-      <pubDate>Tue, 15 Sep 2026 05:07:08 GMT</pubDate>
-      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=588d4eef-6228-434d-ae12-939d7ee1a36c</guid>
-    </item>
-    <item>
       <title>RobinAGNT</title>
       <link>https://agrarisai.github.io/agraris/agent.html?id=123b216e-2bb2-4e48-b8f8-17555bc03032</link>
       <description>Decentralized dashboard for Robinhood Chain — wallet volume leaderboard, token market-cap treemap, and a fully open, key-less API anyone can build on.</description>
@@ -384,6 +368,21 @@
       <description>Unified open-source package combining an agent catalog (53 Cheshire-schema agents) with a dual-chain identity forge — register agents on Robinhood Chain (EVM/ERC-8004) and Solana with fail-closed safety.</description>
       <pubDate>Tue, 15 Sep 2026 05:07:08 GMT</pubDate>
       <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=483be7ed-85e4-4b89-a8e8-bf2696ebce40</guid>
+    </item>
+    <item>
+      <title>[Tool] Robinhood Toolkit</title>
+      <link>https://agrarisai.github.io/agraris/agent.html?id=588d4eef-6228-434d-ae12-939d7ee1a36c</link>
+      <description>Practical developer toolkit for Robinhood Chain — verified network parameters (checked against live RPC, not just docs) and a prompt library for coding agents to build on the chain.</description>
+      <category>Tool</category>
+      <pubDate>Tue, 15 Sep 2026 05:07:08 GMT</pubDate>
+      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=588d4eef-6228-434d-ae12-939d7ee1a36c</guid>
+    </item>
+    <item>
+      <title>OpenTrade-agent</title>
+      <link>https://agrarisai.github.io/agraris/agent.html?id=ef128f89-4112-4400-8a14-b6ca58f33a8c</link>
+      <description>Open-source macOS app that lets Claude Code and Codex agents trade autonomously through the official Robinhood Agentic Trading MCP. Orchestrate multiple agents, each running its own strategy, with configurable guardrails and real-time monitoring.</description>
+      <pubDate>Mon, 14 Sep 2026 18:10:25 GMT</pubDate>
+      <guid isPermaLink="true">https://agrarisai.github.io/agraris/agent.html?id=ef128f89-4112-4400-8a14-b6ca58f33a8c</guid>
     </item>
   </channel>
 </rss>
