@@ -11,9 +11,9 @@
 //
 // The same code unlocks "Edit listing": get_submission_editable fills
 // the form and update_submission saves it. Only description, version,
-// category, demo link, contract address and ERC-8004 agent ID can be changed; the RPC
+// category, demo link, contract address, ERC-8004 agent ID and X account can be changed; the RPC
 // enforces that and validates everything again.
-// See supabase/migration-edit-listing.sql and migration-erc8004-edit.sql.
+// See supabase/migration-edit-listing.sql, migration-erc8004-edit.sql and migration-x-handle.sql.
 //
 // The status code is the only credential for a listing: it is kept in
 // the URL fragment (never sent to servers or in Referer headers), never
@@ -54,6 +54,8 @@
   // The ID as loaded into the form. The RPC gets the ID only when it was
   // changed, so an edit never touches it by accident.
   let loadedErc8004 = null;
+  // Same for the X account (stored without the "@").
+  let loadedXHandle = null;
 
   const ownerRoot = document.getElementById("owner-proof-root");
   const ownerState = document.getElementById("owner-proof-state");
@@ -545,6 +547,8 @@
     editForm.contract_address.value = row.contract_address || "";
     loadedErc8004 = typeof row.erc8004_agent_id === "string" ? row.erc8004_agent_id : null;
     editForm.erc8004_agent_id.value = loadedErc8004 || "";
+    loadedXHandle = typeof row.x_handle === "string" ? row.x_handle : null;
+    editForm.x_handle.value = loadedXHandle ? `@${loadedXHandle}` : "";
   }
 
   function readForm() {
@@ -565,6 +569,7 @@
       demoUrl: editForm.demo_url.value.trim(),
       contractAddress: editForm.contract_address.value.trim(),
       erc8004AgentId: editForm.erc8004_agent_id.value.trim(),
+      xHandle: editForm.x_handle.value.trim(),
     };
   }
 
@@ -601,6 +606,7 @@
     if (v.erc8004AgentId && !ERC8004_PATTERN.test(v.erc8004AgentId)) {
       return "ERC-8004 agent ID must be digits only, without leading zeros, at most 20 digits. Leave it empty to remove it.";
     }
+    if (!window.AgrarisXHandle.normalize(v.xHandle).ok) return window.AgrarisXHandle.HELP;
     return "";
   }
 
@@ -688,6 +694,9 @@
         // Sent only when changed ("" removes it), so saving other fields
         // works the same as before and never clears the ID.
         if (values.erc8004AgentId !== (loadedErc8004 || "")) args.p_erc8004_agent_id = values.erc8004AgentId;
+        // Same rule for the X account: sent only when changed, "" removes it.
+        const xHandle = window.AgrarisXHandle.normalize(values.xHandle).handle;
+        if (xHandle !== (loadedXHandle || "")) args.p_x_handle = xHandle;
         const { data, error } = await supabaseClient.rpc("update_submission", args);
 
         if (error) {

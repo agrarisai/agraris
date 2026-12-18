@@ -53,6 +53,8 @@ const DB_COLUMNS = [
   "contract_address",
   // ID ERC-8004 yang diisi builder, tidak diverifikasi (supabase/migration-erc8004.sql).
   "erc8004_agent_id",
+  // Akun X yang diisi builder, tanpa "@", tidak diverifikasi (supabase/migration-x-handle.sql).
+  "x_handle",
   "created_at",
   "approved_at",
   "github_stars",
@@ -132,6 +134,7 @@ function buildListing(row, proof = null) {
     demo_url: nullable(row.demo_url),
     contract_address: nullable(row.contract_address),
     erc8004_agent_id: nullable(row.erc8004_agent_id),
+    x_handle: nullable(row.x_handle),
     created_at: nullable(row.created_at),
     approved_at: nullable(row.approved_at),
     github_stars: nullable(row.github_stars),
