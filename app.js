@@ -141,6 +141,7 @@ const AGENT_LOGOS = {
   "https://github.com/orrery-agent-tech/orrery-agent": "logos/orrery.webp",
   "https://github.com/halcorhq/halcor": "logos/halcor.webp",
   "https://github.com/actuaryai/mcp": "logos/actuary.webp",
+  "https://github.com/RWA-ID/x402fi": "logos/x402fi.webp",
 };
 
 function agentLogoPath(listing) {
