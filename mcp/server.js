@@ -32,7 +32,7 @@ const fs = require("fs");
 const crypto = require("crypto");
 
 const SERVER_NAME = "agraris";
-const SERVER_VERSION = "0.2.0";
+const SERVER_VERSION = "0.2.1";
 const DEFAULT_URL = "https://agraris.xyz/api/agents.json";
 // The same public (publishable) key the website ships in supabase-client.js.
 // It can only add rows that wait for review; row level security rejects the rest.

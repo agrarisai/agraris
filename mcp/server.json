@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.agrarisai/agraris-mcp",
+  "title": "Agraris",
+  "description": "Search the Agraris registry of AI agents and tools on Robinhood Chain. Read-only.",
+  "version": "0.2.1",
+  "websiteUrl": "https://agraris.xyz",
+  "repository": {
+    "url": "https://github.com/agrarisai/agraris",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "agraris-mcp",
+      "version": "0.2.1",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
