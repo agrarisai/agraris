@@ -1,6 +1,7 @@
 {
   "name": "agraris-mcp",
-  "version": "0.2.0",
+  "mcpName": "io.github.agrarisai/agraris-mcp",
+  "version": "0.2.1",
   "description": "MCP server for the Agraris registry of AI agents and tools on Robinhood Chain. Read-only by default; an opt-in tool can submit a listing for review. No account, no dependencies.",
   "license": "MIT",
   "bin": {
