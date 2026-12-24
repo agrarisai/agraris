@@ -142,6 +142,7 @@ const AGENT_LOGOS = {
   "https://github.com/halcorhq/halcor": "logos/halcor.webp",
   "https://github.com/actuaryai/mcp": "logos/actuary.webp",
   "https://github.com/rwa-id/x402fi": "logos/x402fi.webp",
+  "https://github.com/agrarisai/agraris": "logos/agraris-mcp.webp",
 };
 
 function agentLogoPath(listing) {
