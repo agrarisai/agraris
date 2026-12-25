@@ -26,6 +26,7 @@
 
 const { createClient } = require("@supabase/supabase-js");
 const { summarizeCommits } = require("./activity-lib");
+const { ciFromRuns, buildStored } = require("../repo-checks-lib");
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -78,7 +79,35 @@ async function fetchGithubRepoInfo(owner, repo) {
   return {
     stars: json.stargazers_count,
     pushedAt: json.pushed_at,
+    defaultBranch: json.default_branch,
+    license: json.license && json.license.spdx_id ? json.license.spdx_id : null,
   };
+}
+
+// Panel "Checks" (repo-checks-lib.js): lisensi dari info repo, README dari
+// /readme (404 = tidak ada, error lain = tidak diketahui), CI dari run workflow
+// terakhir yang selesai di branch default. Fakta saja, bukan skor.
+async function fetchRepoChecks(owner, repo, info) {
+  const headers = { Accept: "application/vnd.github+json" };
+  if (GITHUB_TOKEN) headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
+  const base = `https://api.github.com/repos/${owner}/${repo}`;
+
+  let readme = null;
+  const readmeRes = await fetch(`${base}/readme`, { headers });
+  if (readmeRes.ok) readme = true;
+  else if (readmeRes.status === 404) readme = false;
+
+  let ci = null;
+  const branch = typeof info.defaultBranch === "string" ? info.defaultBranch : "";
+  if (branch) {
+    const runsRes = await fetch(
+      `${base}/actions/runs?branch=${encodeURIComponent(branch)}&status=completed&per_page=1`,
+      { headers }
+    );
+    if (runsRes.ok) ci = ciFromRuns(await runsRes.json());
+  }
+
+  return buildStored({ license: info.license, readme, ci, branch });
 }
 
 // Commit 14 hari terakhir (7 terakhir = c7, 7 sebelumnya = p7) di branch default. Repo kosong (409) atau gagal
@@ -118,10 +147,8 @@ async function main() {
     }
 
     try {
-      const { stars, pushedAt } = await fetchGithubRepoInfo(
-        parsed.owner,
-        parsed.repo
-      );
+      const info = await fetchGithubRepoInfo(parsed.owner, parsed.repo);
+      const { stars, pushedAt } = info;
 
       const { error: updateError } = await supabase
         .from("agents")
@@ -143,6 +170,19 @@ async function main() {
         if (actError) throw new Error(actError.message);
       } catch (actErr) {
         console.warn(`Activity skipped for ${parsed.owner}/${parsed.repo}: ${actErr.message}`);
+      }
+
+      // Panel Checks: terpisah dan tidak fatal, seperti aktivitas. Kolom
+      // repo_checks mungkin belum ada (migrasi belum dijalankan).
+      try {
+        const checks = await fetchRepoChecks(parsed.owner, parsed.repo, info);
+        const { error: checksError } = await supabase
+          .from("agents")
+          .update({ repo_checks: checks })
+          .eq("id", agent.id);
+        if (checksError) throw new Error(checksError.message);
+      } catch (checksErr) {
+        console.warn(`Checks skipped for ${parsed.owner}/${parsed.repo}: ${checksErr.message}`);
       }
 
       updated++;

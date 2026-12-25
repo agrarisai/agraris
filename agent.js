@@ -418,6 +418,59 @@ async function loadXAccount(root, agent) {
   }
 }
 
+// Checks panel (repo-checks-lib.js, supabase/migration-repo-checks.sql):
+// facts from public sources with their evidence, refreshed daily by the
+// "Generate feeds" workflow. No score and no "verified" wording. Read on its
+// own so the page keeps working if the column is not there yet; with nothing
+// stored the panel stays hidden. Text goes in with textContent only.
+function checksRowElement(row) {
+  const wrap = document.createElement("div");
+  wrap.className = "checks-row";
+  const label = document.createElement("span");
+  label.className = "checks-label";
+  label.textContent = row.label;
+  const chip = document.createElement("span");
+  chip.className = `checks-chip checks-chip--${row.state === "ok" ? "ok" : "na"}`;
+  chip.textContent = row.chip;
+  const evidence = document.createElement("span");
+  evidence.className = "checks-evidence";
+  const href = row.href ? B.safeHttpsUrl(row.href) : "";
+  if (href) {
+    const link = document.createElement("a");
+    link.href = href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = row.key === "repository" ? href.replace(/^https:\/\//, "") : row.evidence;
+    evidence.append(link);
+    if (row.key === "repository") evidence.append(document.createTextNode(` · ${row.evidence}`));
+  } else {
+    evidence.textContent = row.evidence;
+  }
+  wrap.append(label, chip, evidence);
+  return wrap;
+}
+
+async function loadChecks(root, agent) {
+  const card = root.querySelector("#checks-card");
+  const lib = window.AgrarisRepoChecks;
+  if (!card || !agent || !agent.id || !lib) return;
+  try {
+    const res = await supabaseClient.from("agents").select("repo_checks, github_activity").eq("id", agent.id).maybeSingle();
+    if (res.error || !res.data) return;
+    const stored = lib.normalizeStored(res.data.repo_checks);
+    const activity = res.data.github_activity;
+    const c7 = activity && Number.isFinite(Number(activity.c7)) ? Number(activity.c7) : null;
+    const rows = lib.buildRows(agent, stored, c7 === null ? null : { c7 });
+    if (!stored || rows.length === 0) return;
+    card.querySelector(".checks-list").replaceChildren(...rows.map(checksRowElement));
+    const when = new Date(stored.at);
+    card.querySelector(".checks-when").textContent = `Checked ${when.getUTCDate()} ${when.toLocaleString("en-US", { month: "short", timeZone: "UTC" })}`;
+    card.hidden = false;
+  } catch {
+    // Not available: the panel stays hidden.
+  }
+}
+
 // Result of the server-side owner check (scripts/erc8004-check.js,
 // supabase/migration-erc8004-check.sql). Compares the wallet that owns the ID
 // in the ERC-8004 registry with the wallet that signed the owner proof for
@@ -803,6 +856,16 @@ function categoryIcon(name) {
       <p class="builder-more" id="builder-more" hidden></p>
       </div>
 
+      <section class="checks-card reveal" id="checks-card" aria-labelledby="checks-title" hidden>
+        <div class="checks-head">
+          <h2 class="checks-title" id="checks-title">Checks</h2>
+          <span class="checks-when"></span>
+        </div>
+        <p class="checks-note">Facts from public sources. Not a score, and not an endorsement.</p>
+        <div class="checks-list"></div>
+        <p class="checks-foot"><a href="docs.html#checks">How these are checked</a></p>
+      </section>
+
       ${renderOnchainBlock(agent)}
 
       ${renderWeeklyCardSection(agent)}
@@ -878,6 +941,7 @@ function categoryIcon(name) {
     loadWantedAnswer(container, agent);
     loadErc8004Identity(container, agent);
     loadXAccount(container, agent);
+    loadChecks(container, agent);
     initWeeklyCard(container, agent);
     initCopyBadgeButton(container);
     initEmbedSnippet(container, agent.id);

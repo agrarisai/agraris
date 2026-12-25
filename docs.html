@@ -142,6 +142,7 @@
         <li><a href="#combining">Combining parameters</a></li>
         <li><a href="#response-schema">Response schema</a></li>
         <li><a href="#live-check">Live check</a></li>
+        <li><a href="#checks">Checks</a></li>
         <li><a href="#recently-updated">Recently updated</a></li>
         <li><a href="#wanted-board">Wanted board</a></li>
         <li><a href="#mcp-server">MCP server</a></li>
@@ -210,6 +211,7 @@
             <tr><td><code>github_stars</code></td><td>integer | null</td><td>Refreshed daily from GitHub</td></tr>
             <tr><td><code>github_updated_at</code></td><td>string | null</td><td>Last push to the repo</td></tr>
             <tr><td><code>github_commits_7d</code></td><td>integer | null</td><td>GitHub commits in the last 7 days (counted up to 100 per repo); null when there is no data. Code activity only, not usage</td></tr>
+            <tr><td><code>checks</code></td><td>object | null</td><td>Facts about the repo, refreshed daily: <code>checked_at</code>, <code>license</code> (id, <code>NOASSERTION</code> or null), <code>readme</code> (true, false or null), <code>ci</code> (<code>passing</code>, <code>failing</code>, <code>none</code> or null). Null until the repo has been checked. See <a href="#checks">Checks</a></td></tr>
             <tr><td><code>verified</code></td><td>boolean</td><td>Marked "Verified" by Agraris</td></tr>
             <tr><td><code>live_status</code></td><td>string | null</td><td><code>up</code>, <code>down</code> or null; see <a href="#live-check">Live check</a></td></tr>
             <tr><td><code>live_checked_at</code></td><td>string | null</td><td>When the demo link was last checked</td></tr>
@@ -501,6 +503,7 @@ const topTradingAgents = await res.json();</code></pre>
             <tr><td><code>github_updated_at</code></td><td>timestamptz</td><td>Nullable; last push to the repo</td></tr>
             <tr><td><code>contract_address</code></td><td>text</td><td>Optional; contract or wallet address (<code>0x</code> + 40 hex) provided by the builder, not verified by Agraris</td></tr>
             <tr><td><code>erc8004_agent_id</code></td><td>text</td><td>Optional; ERC-8004 agent ID (digits only, no leading zeros) provided by the builder, not verified by Agraris</td></tr>
+            <tr><td><code>repo_checks</code></td><td>jsonb</td><td>Nullable; result of the daily repo checks, see <a href="#checks">Checks</a></td></tr>
             <tr><td><code>x_handle</code></td><td>text</td><td>Optional; X account without the @ (1-15 letters, digits or underscores) provided by the builder, not verified by Agraris</td></tr>
             <tr><td><code>kind</code></td><td>text</td><td><code>agent</code> or <code>tool</code>; filter with <code>?kind=eq.tool</code></td></tr>
             <tr><td><code>live_status</code></td><td>text</td><td>Nullable; <code>up</code> or <code>down</code>, see <a href="#live-check">Live check</a></td></tr>
@@ -535,6 +538,28 @@ const topTradingAgents = await res.json();</code></pre>
         <code>live_status</code> is <code>up</code>.
       </p>
       <pre class="code-block"><code>curl -s "https://agraris.xyz/api/agents.json" | jq '.listings[] | select(.live_status=="up")'</code></pre>
+
+      <h3 id="checks">Checks</h3>
+      <p>
+        The Checks panel on a listing page shows facts from public sources,
+        each with its evidence. There is no score, and a check is never
+        called "verified": it is Found, Not found, Not provided or Unknown.
+        Once a day Agraris asks the GitHub API about the listing's repo:
+      </p>
+      <ul>
+        <li><strong>Repository</strong>: the repo opened through the API.</li>
+        <li><strong>License</strong>: the license GitHub recognises in the repo, by its id (for example <code>Apache-2.0</code>).</li>
+        <li><strong>README</strong>: whether the default branch has one.</li>
+        <li><strong>Last push</strong>: when the repo was last pushed to, with the commits of the last 7 days. Green only when it is within 30 days.</li>
+        <li><strong>Demo</strong>: Not provided when the builder added no demo link; otherwise the result of the <a href="#live-check">Live check</a>.</li>
+        <li><strong>CI</strong>: the latest finished workflow run on the default branch, from the repo's own workflows. Agraris does not run anyone's code or tests.</li>
+      </ul>
+      <p>
+        A check that could not be read is left out instead of guessed.
+        Passing checks say nothing about quality or safety, and a listing is
+        not an endorsement. The same facts are in the <code>checks</code>
+        field of the API.
+      </p>
 
       <h3 id="recently-updated">Recently updated</h3>
       <p>
