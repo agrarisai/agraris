@@ -25,6 +25,7 @@ const fs = require("fs");
 const path = require("path");
 const { builderFromRepoUrl } = require("../builder-lib.js");
 const { normalizeActivity } = require("./activity-lib.js");
+const { normalizeStored } = require("../repo-checks-lib.js");
 
 // Naik hanya untuk perubahan yang merusak (field dihapus / diganti nama /
 // berubah arti). Menambah field (mis. live_status, live_checked_at,
@@ -62,6 +63,9 @@ const DB_COLUMNS = [
   // Aktivitas commit 7 hari (supabase/migration-github-activity.sql). Hanya
   // jumlah commit (c7) yang keluar, sebagai github_commits_7d.
   "github_activity",
+  // Panel Checks: lisensi, README, CI (supabase/migration-repo-checks.sql).
+  // Keluar sebagai `checks`, tanpa skor.
+  "repo_checks",
   "verified",
   // Hasil live check demo_url (supabase/migration-live-check.sql).
   // live_fail_count sengaja tidak ikut.
@@ -79,7 +83,7 @@ const DB_COLUMNS = [
 // builder_github dihitung dari repo_url (builder-lib.js): pemilik GitHub
 // huruf kecil, atau null kalau repo_url bukan github.com/<owner>/<repo>.
 const PUBLIC_FIELDS = [
-  ...DB_COLUMNS.map((col) => (col === "github_activity" ? "github_commits_7d" : col)),
+  ...DB_COLUMNS.map((col) => (col === "github_activity" ? "github_commits_7d" : col === "repo_checks" ? "checks" : col)),
   "owner_signed",
   "owner_signed_at",
   "builder_github",
@@ -143,6 +147,13 @@ function buildListing(row, proof = null) {
     github_commits_7d: (() => {
       const activity = normalizeActivity(row.github_activity);
       return activity ? activity.c7 : null;
+    })(),
+    // Fakta dari sumber publik (license: id lisensi / "NOASSERTION" / null;
+    // readme: true / false / null; ci: "passing" / "failing" / "none" / null).
+    // null bila repo belum diperiksa. Bukan skor, bukan endorsement.
+    checks: (() => {
+      const c = normalizeStored(row.repo_checks);
+      return c ? { checked_at: c.at, license: c.license, readme: c.readme, ci: c.ci } : null;
     })(),
     verified: row.verified === true,
     live_status: row.live_status === "up" || row.live_status === "down" ? row.live_status : null,

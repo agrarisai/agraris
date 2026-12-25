@@ -26,6 +26,7 @@ const EXPECTED_FIELDS = [
   "github_stars",
   "github_updated_at",
   "github_commits_7d",
+  "checks",
   "verified",
   "live_status",
   "live_checked_at",
@@ -64,6 +65,7 @@ function row(overrides) {
     github_stars: 3,
     github_updated_at: "2026-09-03T00:00:00Z",
     github_activity: { c7: 12, d: [0, 1, 2, 3, 2, 2, 2], last: "2026-09-03T00:00:00Z" },
+    repo_checks: null,
     verified: false,
     live_status: "up",
     live_checked_at: "2026-10-15T00:00:00Z",
@@ -130,7 +132,7 @@ test("only whitelisted columns are requested from Supabase", async () => {
   for (const col of requested) {
     // github_activity (jsonb) is read from the database but only its c7
     // count is published, as github_commits_7d.
-    const published = col === "github_activity" ? "github_commits_7d" : col;
+    const published = col === "github_activity" ? "github_commits_7d" : col === "repo_checks" ? "checks" : col;
     assert.ok(EXPECTED_FIELDS.includes(published), `unexpected column requested: ${col}`);
   }
   assert.deepEqual(client.calls[0].filters, [["approved", true]]);
@@ -290,4 +292,26 @@ test("github_commits_7d comes from github_activity.c7 and the raw object never l
   assert.equal(c.github_commits_7d, null);
   assert.ok(!("github_activity" in a));
   assert.ok(!api.serialize(api.buildDocument([a], "2026-10-16T00:00:00.000Z")).includes('"d"'));
+});
+
+test("checks comes from repo_checks, is cleaned, and the stored object never leaks", () => {
+  const rows = [
+    row({ id: "00000000-0000-4000-8000-000000000021", repo_checks: null }),
+    row({ id: "00000000-0000-4000-8000-000000000022", repo_checks: { at: "not a date", license: "MIT" } }),
+    row({
+      id: "00000000-0000-4000-8000-000000000023",
+      repo_checks: { at: "2026-12-25T00:10:00Z", branch: "main", license: "Apache-2.0", readme: true, ci: "passing", secret: "x" },
+    }),
+    row({
+      id: "00000000-0000-4000-8000-000000000024",
+      repo_checks: { at: "2026-12-25T00:10:00Z", license: "<script>", readme: "yes", ci: "great" },
+    }),
+  ];
+  const out = api.buildListings(rows);
+  const byId = (n) => out.find((l) => l.id.endsWith(n));
+  assert.equal(byId("21").checks, null);
+  assert.equal(byId("22").checks, null);
+  assert.deepEqual(byId("23").checks, { checked_at: "2026-12-25T00:10:00Z", license: "Apache-2.0", readme: true, ci: "passing" });
+  assert.deepEqual(byId("24").checks, { checked_at: "2026-12-25T00:10:00Z", license: "NOASSERTION", readme: null, ci: null });
+  for (const l of out) assert.ok(!("repo_checks" in l));
 });
