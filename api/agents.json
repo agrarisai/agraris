@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T03:11:46.603Z",
+  "generated_at": "2026-12-28T03:44:18.799Z",
   "count": 57,
   "listings": [
     {
@@ -25,7 +25,7 @@
       "github_updated_at": "2026-12-25T18:09:51+00:00",
       "github_commits_7d": 2,
       "checks": {
-        "checked_at": "2026-12-27T03:10:06.989Z",
+        "checked_at": "2026-12-28T03:42:44.678Z",
         "license": "Apache-2.0",
         "readme": true,
         "ci": "passing"
@@ -61,14 +61,14 @@
       "github_updated_at": "2026-11-13T11:35:57+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:10:36.335Z",
+        "checked_at": "2026-12-28T03:43:12.170Z",
         "license": null,
         "readme": true,
         "ci": "none"
       },
       "verified": false,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:23.121+00:00",
+      "live_checked_at": "2026-12-27T22:19:32.752+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -99,14 +99,14 @@
       "github_updated_at": "2026-12-26T21:28:04+00:00",
       "github_commits_7d": 10,
       "checks": {
-        "checked_at": "2026-12-27T03:10:23.465Z",
+        "checked_at": "2026-12-28T03:42:57.214Z",
         "license": null,
         "readme": true,
         "ci": "none"
       },
       "verified": true,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:26.249+00:00",
+      "live_checked_at": "2026-12-27T22:19:38.994+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -137,7 +137,7 @@
       "checks": null,
       "verified": false,
       "live_status": "down",
-      "live_checked_at": "2026-12-26T21:53:22.944+00:00",
+      "live_checked_at": "2026-12-27T22:19:32.628+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -163,17 +163,17 @@
       "created_at": "2026-12-08T07:37:17.587747+00:00",
       "approved_at": "2026-12-08T07:37:17.587747+00:00",
       "github_stars": 0,
-      "github_updated_at": "2026-12-27T00:40:37+00:00",
+      "github_updated_at": "2026-12-28T00:39:44+00:00",
       "github_commits_7d": 3,
       "checks": {
-        "checked_at": "2026-12-27T03:11:38.187Z",
+        "checked_at": "2026-12-28T03:44:12.822Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
       },
       "verified": false,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:25.718+00:00",
+      "live_checked_at": "2026-12-27T22:19:37.471+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -199,17 +199,17 @@
       "created_at": "2026-12-06T08:29:19.950652+00:00",
       "approved_at": "2026-12-06T08:29:19.950652+00:00",
       "github_stars": 1,
-      "github_updated_at": "2026-12-26T16:08:52+00:00",
-      "github_commits_7d": 19,
+      "github_updated_at": "2026-12-27T19:50:38+00:00",
+      "github_commits_7d": 13,
       "checks": {
-        "checked_at": "2026-12-27T03:10:46.322Z",
+        "checked_at": "2026-12-28T03:43:20.743Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
       },
       "verified": true,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:26.608+00:00",
+      "live_checked_at": "2026-12-27T22:19:39.149+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -238,14 +238,14 @@
       "github_updated_at": "2026-11-26T20:06:19+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:09:19.059Z",
+        "checked_at": "2026-12-28T03:42:09.509Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
       },
       "verified": false,
       "live_status": "down",
-      "live_checked_at": "2026-12-26T21:53:23.274+00:00",
+      "live_checked_at": "2026-12-27T22:19:32.782+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -273,17 +273,17 @@
       "created_at": "2026-12-01T22:10:29.659544+00:00",
       "approved_at": "2026-12-02T11:55:35.421799+00:00",
       "github_stars": 1,
-      "github_updated_at": "2026-12-25T22:46:05+00:00",
+      "github_updated_at": "2026-12-27T17:09:15+00:00",
       "github_commits_7d": 10,
       "checks": {
-        "checked_at": "2026-12-27T03:11:18.966Z",
+        "checked_at": "2026-12-28T03:43:51.403Z",
         "license": "MIT",
         "readme": true,
-        "ci": "failing"
+        "ci": "passing"
       },
       "verified": true,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:23.808+00:00",
+      "live_checked_at": "2026-12-27T22:19:35.64+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -311,14 +311,14 @@
       "github_updated_at": "2026-12-25T22:48:33+00:00",
       "github_commits_7d": 5,
       "checks": {
-        "checked_at": "2026-12-27T03:09:54.606Z",
+        "checked_at": "2026-12-28T03:42:34.271Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
       },
       "verified": false,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:24.261+00:00",
+      "live_checked_at": "2026-12-27T22:19:35.624+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -347,14 +347,14 @@
       "github_updated_at": "2026-07-11T18:21:50+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:10:59.347Z",
+        "checked_at": "2026-12-28T03:43:30.396Z",
         "license": null,
         "readme": true,
         "ci": "none"
       },
       "verified": false,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:25.069+00:00",
+      "live_checked_at": "2026-12-27T22:19:36.625+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -384,14 +384,14 @@
       "github_updated_at": "2026-12-22T13:23:19+00:00",
       "github_commits_7d": 1,
       "checks": {
-        "checked_at": "2026-12-27T03:09:33.262Z",
+        "checked_at": "2026-12-28T03:43:53.716Z",
         "license": "MIT",
         "readme": true,
         "ci": "none"
       },
       "verified": false,
       "live_status": "down",
-      "live_checked_at": "2026-12-26T21:53:25.554+00:00",
+      "live_checked_at": "2026-12-27T22:19:38.005+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -416,17 +416,17 @@
       "created_at": "2026-11-27T02:23:46.520166+00:00",
       "approved_at": "2026-11-27T02:23:46.520166+00:00",
       "github_stars": 3,
-      "github_updated_at": "2026-12-25T17:15:43+00:00",
-      "github_commits_7d": 4,
+      "github_updated_at": "2026-12-27T19:25:22+00:00",
+      "github_commits_7d": 5,
       "checks": {
-        "checked_at": "2026-12-27T03:09:26.055Z",
+        "checked_at": "2026-12-28T03:42:14.032Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
       },
       "verified": false,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:24.1+00:00",
+      "live_checked_at": "2026-12-27T22:19:35.477+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -454,7 +454,7 @@
       "github_updated_at": "2026-10-06T07:26:30+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:09:42.881Z",
+        "checked_at": "2026-12-28T03:42:42.282Z",
         "license": "MIT",
         "readme": true,
         "ci": "none"
@@ -489,7 +489,7 @@
       "github_updated_at": "2026-12-08T17:19:33+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:09:22.696Z",
+        "checked_at": "2026-12-28T03:42:11.740Z",
         "license": "MIT",
         "readme": true,
         "ci": "none"
@@ -524,14 +524,14 @@
       "github_updated_at": "2026-12-01T02:16:18+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:10:33.990Z",
+        "checked_at": "2026-12-28T03:43:09.932Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
       },
       "verified": false,
       "live_status": "down",
-      "live_checked_at": "2026-12-26T21:53:23.062+00:00",
+      "live_checked_at": "2026-12-27T22:19:32.615+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -556,17 +556,17 @@
       "created_at": "2026-11-19T08:43:08.7461+00:00",
       "approved_at": "2026-11-19T08:52:44.512186+00:00",
       "github_stars": 0,
-      "github_updated_at": "2026-12-27T03:00:30+00:00",
-      "github_commits_7d": 14,
+      "github_updated_at": "2026-12-28T03:15:10+00:00",
+      "github_commits_7d": 31,
       "checks": {
-        "checked_at": "2026-12-27T03:11:21.201Z",
+        "checked_at": "2026-12-28T03:43:56.318Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
       },
       "verified": false,
       "live_status": "down",
-      "live_checked_at": "2026-12-26T21:53:34.909+00:00",
+      "live_checked_at": "2026-12-27T22:19:47.523+00:00",
       "wanted_id": "2cf5de21-49ec-4b96-8da4-dd3c93820325",
       "owner_signed": false,
       "owner_signed_at": null,
@@ -594,17 +594,17 @@
       "created_at": "2026-11-16T14:32:32.768287+00:00",
       "approved_at": "2026-11-16T20:34:14.319995+00:00",
       "github_stars": 0,
-      "github_updated_at": "2026-12-27T03:00:30+00:00",
-      "github_commits_7d": 14,
+      "github_updated_at": "2026-12-28T03:15:10+00:00",
+      "github_commits_7d": 31,
       "checks": {
-        "checked_at": "2026-12-27T03:11:40.353Z",
+        "checked_at": "2026-12-28T03:42:18.613Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
       },
       "verified": true,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:27.424+00:00",
+      "live_checked_at": "2026-12-27T22:19:40.304+00:00",
       "wanted_id": "0397c6ab-5534-424b-b7d5-4224ca599318",
       "owner_signed": false,
       "owner_signed_at": null,
@@ -634,7 +634,7 @@
       "github_updated_at": "2026-11-17T21:24:00+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:10:26.792Z",
+        "checked_at": "2026-12-28T03:43:04.378Z",
         "license": "MIT",
         "readme": true,
         "ci": "none"
@@ -671,14 +671,14 @@
       "github_updated_at": "2026-12-23T05:37:59+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:11:28.795Z",
+        "checked_at": "2026-12-28T03:44:03.302Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
       },
       "verified": false,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:24.032+00:00",
+      "live_checked_at": "2026-12-27T22:19:35.465+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -704,17 +704,17 @@
       "created_at": "2026-11-11T23:21:47.417371+00:00",
       "approved_at": "2026-11-11T23:21:47.417371+00:00",
       "github_stars": 13,
-      "github_updated_at": "2026-12-26T13:41:12+00:00",
-      "github_commits_7d": 11,
+      "github_updated_at": "2026-12-27T13:55:35+00:00",
+      "github_commits_7d": 10,
       "checks": {
-        "checked_at": "2026-12-27T03:10:48.726Z",
+        "checked_at": "2026-12-28T03:43:23.280Z",
         "license": "MIT",
         "readme": true,
-        "ci": "passing"
+        "ci": "failing"
       },
       "verified": false,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:28.009+00:00",
+      "live_checked_at": "2026-12-27T22:19:40.433+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -739,17 +739,17 @@
       "created_at": "2026-11-04T20:21:42.39034+00:00",
       "approved_at": "2026-11-04T20:21:42.39034+00:00",
       "github_stars": 0,
-      "github_updated_at": "2026-12-26T03:41:23+00:00",
+      "github_updated_at": "2026-12-27T03:11:49+00:00",
       "github_commits_7d": 17,
       "checks": {
-        "checked_at": "2026-12-27T03:10:12.153Z",
+        "checked_at": "2026-12-28T03:42:59.837Z",
         "license": null,
         "readme": true,
         "ci": "passing"
       },
       "verified": true,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:25.109+00:00",
+      "live_checked_at": "2026-12-27T22:19:38.694+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -779,14 +779,14 @@
       "github_updated_at": "2026-11-03T02:40:45+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:11:30.995Z",
+        "checked_at": "2026-12-28T03:44:05.694Z",
         "license": "NOASSERTION",
         "readme": true,
         "ci": "passing"
       },
       "verified": true,
       "live_status": "down",
-      "live_checked_at": "2026-12-26T21:53:26.655+00:00",
+      "live_checked_at": "2026-12-27T22:19:39.665+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -816,14 +816,14 @@
       "github_updated_at": "2026-11-20T09:52:04+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:09:29.486Z",
+        "checked_at": "2026-12-28T03:42:16.258Z",
         "license": "MIT",
         "readme": true,
         "ci": "failing"
       },
       "verified": false,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:25.926+00:00",
+      "live_checked_at": "2026-12-27T22:19:37.832+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -853,14 +853,14 @@
       "github_updated_at": "2026-07-24T22:17:11+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:11:25.916Z",
+        "checked_at": "2026-12-28T03:44:00.885Z",
         "license": "MIT",
         "readme": true,
         "ci": "none"
       },
       "verified": false,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:23.164+00:00",
+      "live_checked_at": "2026-12-27T22:19:32.827+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -889,7 +889,7 @@
       "github_updated_at": "2026-12-04T20:03:03+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:09:40.214Z",
+        "checked_at": "2026-12-28T03:42:23.927Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
@@ -922,17 +922,17 @@
       "created_at": "2026-10-26T16:15:00.740867+00:00",
       "approved_at": "2026-10-26T16:15:00.740867+00:00",
       "github_stars": 9,
-      "github_updated_at": "2026-12-24T01:47:42+00:00",
-      "github_commits_7d": 18,
+      "github_updated_at": "2026-12-27T08:16:17+00:00",
+      "github_commits_7d": 14,
       "checks": {
-        "checked_at": "2026-12-27T03:10:19.668Z",
+        "checked_at": "2026-12-28T03:42:52.780Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
       },
       "verified": false,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:25.584+00:00",
+      "live_checked_at": "2026-12-27T22:19:38.142+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -959,14 +959,14 @@
       "github_updated_at": "2026-10-15T04:00:53+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:10:09.801Z",
+        "checked_at": "2026-12-28T03:42:50.438Z",
         "license": null,
         "readme": true,
         "ci": "none"
       },
       "verified": false,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:24.013+00:00",
+      "live_checked_at": "2026-12-27T22:19:35.692+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -993,7 +993,7 @@
       "github_updated_at": "2026-10-06T11:33:12+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:11:11.122Z",
+        "checked_at": "2026-12-28T03:43:48.931Z",
         "license": "MIT",
         "readme": true,
         "ci": "failing"
@@ -1028,14 +1028,14 @@
       "github_updated_at": "2026-07-10T00:57:09+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:10:00.331Z",
+        "checked_at": "2026-12-28T03:42:40.065Z",
         "license": null,
         "readme": true,
         "ci": "none"
       },
       "verified": false,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:24.519+00:00",
+      "live_checked_at": "2026-12-27T22:19:36.492+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -1063,7 +1063,7 @@
       "github_updated_at": "2026-09-20T11:05:21+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:10:51.118Z",
+        "checked_at": "2026-12-28T03:43:27.688Z",
         "license": "MIT",
         "readme": true,
         "ci": "none"
@@ -1095,17 +1095,17 @@
       "created_at": "2026-10-05T13:39:11.93502+00:00",
       "approved_at": "2026-10-05T13:39:11.93502+00:00",
       "github_stars": 53,
-      "github_updated_at": "2026-12-26T01:07:58+00:00",
+      "github_updated_at": "2026-12-28T03:30:09+00:00",
       "github_commits_7d": 40,
       "checks": {
-        "checked_at": "2026-12-27T03:09:58.135Z",
+        "checked_at": "2026-12-28T03:42:37.494Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
       },
       "verified": false,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:24.489+00:00",
+      "live_checked_at": "2026-12-27T22:19:36.426+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -1165,7 +1165,7 @@
       "checks": null,
       "verified": true,
       "live_status": "down",
-      "live_checked_at": "2026-12-26T21:53:24.917+00:00",
+      "live_checked_at": "2026-12-27T22:19:36.744+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -1193,7 +1193,7 @@
       "github_updated_at": "2026-09-12T09:10:09+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:11:33.254Z",
+        "checked_at": "2026-12-28T03:44:10.490Z",
         "license": "MIT",
         "readme": true,
         "ci": "none"
@@ -1228,7 +1228,7 @@
       "github_updated_at": "2026-09-25T17:54:34+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:11:13.860Z",
+        "checked_at": "2026-12-28T03:43:39.812Z",
         "license": null,
         "readme": true,
         "ci": "none"
@@ -1263,7 +1263,7 @@
       "github_updated_at": "2026-09-20T07:29:57+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:10:14.495Z",
+        "checked_at": "2026-12-28T03:43:02.121Z",
         "license": null,
         "readme": true,
         "ci": "none"
@@ -1328,7 +1328,7 @@
       "github_updated_at": "2026-07-17T13:04:40+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:09:45.569Z",
+        "checked_at": "2026-12-28T03:42:26.173Z",
         "license": "MIT",
         "readme": true,
         "ci": "none"
@@ -1363,7 +1363,7 @@
       "github_updated_at": "2026-09-07T17:02:17+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:09:49.217Z",
+        "checked_at": "2026-12-28T03:42:28.949Z",
         "license": null,
         "readme": true,
         "ci": "failing"
@@ -1395,17 +1395,17 @@
       "created_at": "2026-09-16T10:39:37.213577+00:00",
       "approved_at": "2026-09-16T10:39:37.213577+00:00",
       "github_stars": 55,
-      "github_updated_at": "2026-12-27T02:52:18+00:00",
+      "github_updated_at": "2026-12-27T13:57:21+00:00",
       "github_commits_7d": 100,
       "checks": {
-        "checked_at": "2026-12-27T03:10:43.218Z",
+        "checked_at": "2026-12-28T03:43:18.468Z",
         "license": "AGPL-3.0",
         "readme": true,
-        "ci": null
+        "ci": "passing"
       },
       "verified": true,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:25.227+00:00",
+      "live_checked_at": "2026-12-27T22:19:37.392+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -1433,14 +1433,14 @@
       "github_updated_at": "2026-09-09T16:35:35+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:10:40.022Z",
+        "checked_at": "2026-12-28T03:43:15.416Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
       },
       "verified": true,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:24.754+00:00",
+      "live_checked_at": "2026-12-27T22:19:36.56+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -1468,7 +1468,7 @@
       "github_updated_at": "2026-08-22T18:31:05+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:10:16.679Z",
+        "checked_at": "2026-12-28T03:42:55.032Z",
         "license": "MIT",
         "readme": true,
         "ci": "none"
@@ -1503,7 +1503,7 @@
       "github_updated_at": "2026-07-30T21:36:37+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:11:03.921Z",
+        "checked_at": "2026-12-28T03:43:44.414Z",
         "license": "MIT",
         "readme": true,
         "ci": "none"
@@ -1538,7 +1538,7 @@
       "github_updated_at": "2026-11-18T16:19:25+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:11:06.586Z",
+        "checked_at": "2026-12-28T03:43:34.864Z",
         "license": "Apache-2.0",
         "readme": true,
         "ci": "passing"
@@ -1573,7 +1573,7 @@
       "github_updated_at": "2026-12-07T08:52:36+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:11:35.573Z",
+        "checked_at": "2026-12-28T03:44:07.937Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
@@ -1608,7 +1608,7 @@
       "github_updated_at": "2026-07-11T22:40:03+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:09:37.830Z",
+        "checked_at": "2026-12-28T03:42:21.484Z",
         "license": "MIT",
         "readme": true,
         "ci": "none"
@@ -1643,7 +1643,7 @@
       "github_updated_at": "2026-09-23T09:42:18+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:09:51.888Z",
+        "checked_at": "2026-12-28T03:42:31.375Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
@@ -1678,14 +1678,14 @@
       "github_updated_at": "2026-07-24T16:53:18+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:11:01.734Z",
+        "checked_at": "2026-12-28T03:43:32.579Z",
         "license": null,
         "readme": true,
         "ci": "none"
       },
       "verified": false,
       "live_status": "up",
-      "live_checked_at": "2026-12-26T21:53:26.082+00:00",
+      "live_checked_at": "2026-12-27T22:19:38.68+00:00",
       "wanted_id": null,
       "owner_signed": false,
       "owner_signed_at": null,
@@ -1713,7 +1713,7 @@
       "github_updated_at": "2026-11-08T19:29:40+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:10:04.531Z",
+        "checked_at": "2026-12-28T03:42:47.870Z",
         "license": "MIT",
         "readme": true,
         "ci": "failing"
@@ -1746,9 +1746,9 @@
       "approved_at": "2026-09-15T05:07:08.62279+00:00",
       "github_stars": 8,
       "github_updated_at": "2026-12-26T16:33:29+00:00",
-      "github_commits_7d": 1,
+      "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:11:42.744Z",
+        "checked_at": "2026-12-28T03:44:15.168Z",
         "license": "NOASSERTION",
         "readme": true,
         "ci": "passing"
@@ -1783,7 +1783,7 @@
       "github_updated_at": "2026-09-14T07:59:07+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:10:53.632Z",
+        "checked_at": "2026-12-28T03:43:25.455Z",
         "license": "NOASSERTION",
         "readme": true,
         "ci": "none"
@@ -1818,7 +1818,7 @@
       "github_updated_at": "2026-09-06T21:09:02+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:11:16.500Z",
+        "checked_at": "2026-12-28T03:43:46.744Z",
         "license": "MIT",
         "readme": true,
         "ci": "none"
@@ -1853,7 +1853,7 @@
       "github_updated_at": "2026-11-18T05:47:19+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:11:08.911Z",
+        "checked_at": "2026-12-28T03:43:37.418Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
@@ -1918,7 +1918,7 @@
       "github_updated_at": "2026-11-06T19:47:22+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:10:30.522Z",
+        "checked_at": "2026-12-28T03:43:06.677Z",
         "license": null,
         "readme": true,
         "ci": "failing"
@@ -1953,7 +1953,7 @@
       "github_updated_at": "2026-09-16T10:45:44+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:10:57.072Z",
+        "checked_at": "2026-12-28T03:43:42.141Z",
         "license": "MIT",
         "readme": true,
         "ci": "passing"
@@ -1988,7 +1988,7 @@
       "github_updated_at": "2026-11-25T19:51:02+00:00",
       "github_commits_7d": 0,
       "checks": {
-        "checked_at": "2026-12-27T03:11:23.646Z",
+        "checked_at": "2026-12-28T03:43:58.671Z",
         "license": "MIT",
         "readme": true,
         "ci": "failing"
