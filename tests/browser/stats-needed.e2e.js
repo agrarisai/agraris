@@ -42,16 +42,16 @@ window.supabase={createClient(){return{from:b,rpc(){return Promise.resolve({data
     return { page, problems };
   }
   let { page, problems } = await run(ROWS);
-  const rows = await page.$$eval(".needed-list li", (li) => li.map((x) => [x.querySelector(".needed-name").textContent, x.querySelector(".needed-count").textContent]));
-  // identity has 3 listings (> 2) so it is not shown; social has 3 as well.
+  const rows = await page.$$eval(".needed-card", (li) => li.map((x) => [x.querySelector(".needed-name").textContent, x.querySelector(".needed-num").textContent, x.querySelectorAll(".needed-dot.is-on").length]));
+  // identity and social have 3 listings (> 2), so they are not shown.
   assert.deepEqual(rows, [
-    ["compliance", "none yet"], ["notifications", "none yet"],
-    ["monitoring", "1 listed"], ["oracles", "1 listed"], ["testing", "1 listed"], ["wallets", "1 listed"],
+    ["compliance", "0", 0], ["notifications", "0", 0],
+    ["monitoring", "1", 1], ["oracles", "1", 1], ["testing", "1", 1], ["wallets", "1", 1],
   ]);
-  assert.equal(await page.$eval(".needed-actions a:nth-child(1)", (a) => a.getAttribute("href")), "publish.html");
-  assert.equal(await page.$eval(".needed-actions a:nth-child(2)", (a) => a.getAttribute("href")), "wanted.html");
-  assert.equal(await page.$eval(".needed-list li:nth-child(3) a", (a) => a.getAttribute("href")), "category.html?slug=monitoring");
-  assert.equal(await page.$(".needed-list li:nth-child(1) a"), null, "no link when nothing is listed");
+  assert.equal(await page.$eval(".needed-card .needed-build", (a) => a.getAttribute("href")), "publish.html");
+  assert.equal(await page.$eval(".needed-ask a", (a) => a.getAttribute("href")), "wanted.html");
+  assert.equal(await page.$eval(".needed-card:nth-child(3) .needed-name a", (a) => a.getAttribute("href")), "category.html?slug=monitoring");
+  assert.equal(await page.$(".needed-card:nth-child(1) .needed-name a"), null, "no link when nothing is listed");
   assert.deepEqual(problems, []);
   if (process.env.SHOT) { await page.setViewportSize({ width: +(process.env.W || 1100), height: 900 }); await page.addStyleTag({ content: ".reveal{opacity:1!important;transform:none!important}" }); await page.waitForTimeout(300); await (await page.$("section[aria-labelledby=stats-needed-title]")).screenshot({ path: process.env.SHOT }); }
   // no block when every needed category is well covered
