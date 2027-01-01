@@ -105,6 +105,10 @@ function niceMax(value) {
 
 // ---------- computing ----------
 
+// Categories shown in "Where builders are needed" when they have few listings.
+const NEEDED_CATEGORIES = ["wallets", "oracles", "compliance", "alerts", "testing", "social", "identity", "monitoring"];
+const NEEDED_MAX_COUNT = 2;
+
 function computeStats(agents, now) {
   const nowMs = now.getTime();
   const weekAgo = nowMs - 7 * DAY_MS;
@@ -129,6 +133,17 @@ function computeStats(agents, now) {
   const categories = [...catCounts.entries()]
     .map(([name, count]) => ({ name, count }))
     .sort((x, y) => y.count - x.count || x.name.localeCompare(y.name));
+
+  // Categories we would like to see more of (edit NEEDED_CATEGORIES to change
+  // the list). Counts are case-insensitive and come from builder-chosen tags.
+  const lowerCounts = new Map();
+  catCounts.forEach((n, name) => {
+    const key = String(name).trim().toLowerCase();
+    lowerCounts.set(key, (lowerCounts.get(key) || 0) + n);
+  });
+  const needed = NEEDED_CATEGORIES.map((name) => ({ name, count: lowerCounts.get(name) || 0 }))
+    .filter((c) => c.count <= NEEDED_MAX_COUNT)
+    .sort((x, y) => x.count - y.count || x.name.localeCompare(y.name));
 
   // Weekly additions, every week from the first agent to now (empty
   // weeks included so gaps aren't hidden), plus a running total.
@@ -173,6 +188,7 @@ function computeStats(agents, now) {
     withAddress,
     githubRecent,
     categories,
+    needed,
     weeks,
     growth: weeks.slice(-GROWTH_WEEKS),
     recent,
@@ -315,6 +331,34 @@ function renderCategories(s) {
       <h3 id="stats-cat-title">Listings by category</h3>
       ${body}
       <p class="stats-note">An agent can belong to more than one category.</p>
+    </section>`;
+}
+
+function renderNeeded(s) {
+  if (!s.needed || s.needed.length === 0) return "";
+  const cards = s.needed
+    .map((c) => {
+      const name = escapeHtml(c.name);
+      const title = c.count > 0 ? `<a href="category.html?slug=${encodeURIComponent(c.name)}">${name}</a>` : name;
+      const filled = Math.min(c.count, 3);
+      const dots = [0, 1, 2].map((i) => `<i class="needed-dot${i < filled ? " is-on" : ""}"></i>`).join("");
+      const label = `${c.count === 0 ? "None" : fmtNumber(c.count)} listed`;
+      return `
+        <li class="needed-card">
+          <span class="needed-num">${fmtNumber(c.count)}</span>
+          <span class="needed-name">${title}</span>
+          <span class="needed-dots" role="img" aria-label="${escapeHtml(label)}">${dots}</span>
+          <a class="needed-build" href="publish.html">Build this &rarr;</a>
+        </li>`;
+    })
+    .join("");
+  return `
+    <section class="stats-section stats-card reveal" aria-labelledby="stats-needed-title">
+      <h3 id="stats-needed-title">Where builders are needed</h3>
+      <p class="stats-note needed-lead">Not much is listed here yet. Three dots means well covered.</p>
+      <ul class="needed-grid">${cards}</ul>
+      <p class="needed-ask"><a href="wanted.html">Request one that is not here &rarr;</a></p>
+      <p class="stats-note">Counts come from the tags builders choose, so they are a rough guide.</p>
     </section>`;
 }
 
@@ -789,6 +833,7 @@ function initCopyStatsLink(root) {
     renderGrowth(stats),
     renderSummary(stats),
     renderCategories(stats),
+    renderNeeded(stats),
     renderList(
       "Recently added",
       "stats-new-title",
