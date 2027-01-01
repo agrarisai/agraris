@@ -106,7 +106,7 @@ function niceMax(value) {
 // ---------- computing ----------
 
 // Categories shown in "Where builders are needed" when they have few listings.
-const NEEDED_CATEGORIES = ["wallets", "oracles", "compliance", "notifications", "testing", "social", "identity", "monitoring"];
+const NEEDED_CATEGORIES = ["wallets", "oracles", "compliance", "alerts", "testing", "social", "identity", "monitoring"];
 const NEEDED_MAX_COUNT = 2;
 
 function computeStats(agents, now) {

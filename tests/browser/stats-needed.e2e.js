@@ -45,7 +45,7 @@ window.supabase={createClient(){return{from:b,rpc(){return Promise.resolve({data
   const rows = await page.$$eval(".needed-card", (li) => li.map((x) => [x.querySelector(".needed-name").textContent, x.querySelector(".needed-num").textContent, x.querySelectorAll(".needed-dot.is-on").length]));
   // identity and social have 3 listings (> 2), so they are not shown.
   assert.deepEqual(rows, [
-    ["compliance", "0", 0], ["notifications", "0", 0],
+    ["alerts", "0", 0], ["compliance", "0", 0],
     ["monitoring", "1", 1], ["oracles", "1", 1], ["testing", "1", 1], ["wallets", "1", 1],
   ]);
   assert.equal(await page.$eval(".needed-card .needed-build", (a) => a.getAttribute("href")), "publish.html");
@@ -56,7 +56,7 @@ window.supabase={createClient(){return{from:b,rpc(){return Promise.resolve({data
   if (process.env.SHOT) { await page.setViewportSize({ width: +(process.env.W || 1100), height: 900 }); await page.addStyleTag({ content: ".reveal{opacity:1!important;transform:none!important}" }); await page.waitForTimeout(300); await (await page.$("section[aria-labelledby=stats-needed-title]")).screenshot({ path: process.env.SHOT }); }
   // no block when every needed category is well covered
   const full = [];
-  ["wallets", "oracles", "compliance", "notifications", "testing", "social", "identity", "monitoring"].forEach((c, i) => { for (let k = 0; k < 3; k++) full.push(mk(i * 3 + k, [c])); });
+  ["wallets", "oracles", "compliance", "alerts", "testing", "social", "identity", "monitoring"].forEach((c, i) => { for (let k = 0; k < 3; k++) full.push(mk(i * 3 + k, [c])); });
   ({ page, problems } = await run(full));
   assert.equal(await page.$("#stats-needed-title"), null);
   assert.deepEqual(problems, []);
