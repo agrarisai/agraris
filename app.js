@@ -143,6 +143,7 @@ const AGENT_LOGOS = {
   "https://github.com/actuaryai/mcp": "logos/actuary.webp",
   "https://github.com/rwa-id/x402fi": "logos/x402fi.webp",
   "https://github.com/agrarisai/agraris": "logos/agraris-mcp.webp",
+  "https://github.com/blockvectra/mcp": "logos/blockvectra.webp",
 };
 
 function agentLogoPath(listing) {
